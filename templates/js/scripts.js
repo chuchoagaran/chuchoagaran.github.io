@@ -126,6 +126,8 @@ class InfiniteNumberFormatter {
 
     // Handles the core 10 to 999 combinations
     getTier1Name(index) {
+        // The reference distinguishes the 103rd -illion from the 300th.
+        if (index === 104) return "Centretillion";
         if (index <= 10) return this.basics[index] || "Decillion";
 
         let n = index - 1;
@@ -148,6 +150,7 @@ class InfiniteNumberFormatter {
     }
 
     getTierMultiplier(chunk) {
+        if (chunk === 102) return "duocenti"; // 200 already uses ducenti.
         if (chunk === 1) return "";
         const ones = this.milliOnes[chunk % 10];
         const tens = this.tens[Math.floor(chunk / 10) % 10].toLowerCase();

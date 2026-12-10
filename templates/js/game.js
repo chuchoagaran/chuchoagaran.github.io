@@ -2,12 +2,17 @@ class BigNum {
     constructor(mantissa, exponent) {
         if (mantissa === 0) {
             this.mantissa = 0;
-            this.exponent = 0;
+            this.exponent = 0n;
         } else {
             this.mantissa = mantissa;
-            this.exponent = exponent;
+            this.exponent = BigInt(exponent);
             this.normalize();
         }
+    }
+
+    toJSON() {
+        const numeric = Number(this.exponent);
+        return { m: this.mantissa, e: Number.isSafeInteger(numeric) ? numeric : this.exponent.toString() };
     }
 
     static fromNumber(num) {
@@ -21,13 +26,13 @@ class BigNum {
 
     normalize() {
         if (this.mantissa === 0) {
-            this.exponent = 0;
+            this.exponent = 0n;
             return;
         }
         const expChange = Math.floor(Math.log10(Math.abs(this.mantissa)));
         if (expChange !== 0) {
             this.mantissa /= Math.pow(10, expChange);
-            this.exponent += expChange;
+            this.exponent += BigInt(expChange);
         }
     }
 
@@ -42,10 +47,10 @@ class BigNum {
         if (expDiff < -15) return new BigNum(other.mantissa, other.exponent);
 
         if (expDiff >= 0) {
-            const adjustedOtherM = other.mantissa / Math.pow(10, expDiff);
+            const adjustedOtherM = other.mantissa / Math.pow(10, Number(expDiff));
             return new BigNum(this.mantissa + adjustedOtherM, this.exponent);
         } else {
-            const adjustedThisM = this.mantissa / Math.pow(10, -expDiff);
+            const adjustedThisM = this.mantissa / Math.pow(10, Number(-expDiff));
             return new BigNum(other.mantissa + adjustedThisM, other.exponent);
         }
     }
@@ -56,7 +61,7 @@ class BigNum {
         if (expDiff > 15) return new BigNum(this.mantissa, this.exponent);
 
         if (expDiff >= 0) {
-            const adjustedOtherM = other.mantissa / Math.pow(10, expDiff);
+            const adjustedOtherM = other.mantissa / Math.pow(10, Number(expDiff));
             return new BigNum(this.mantissa - adjustedOtherM, this.exponent);
         } else {
             // "this" is smaller, returning 0 for safety in game bounds
@@ -79,26 +84,26 @@ class BigNum {
 
     pow(n) {
         if (this.mantissa === 0) return new BigNum(0, 0);
-        const totalLog = n * (this.exponent + Math.log10(this.mantissa));
+        const totalLog = n * Math.log10(this.mantissa);
         const newExp = Math.floor(totalLog);
         const newMan = Math.pow(10, totalLog - newExp);
-        return new BigNum(newMan, newExp);
+        return new BigNum(newMan, BigInt(n) * this.exponent + BigInt(newExp));
     }
 }
 
 // Math Utility for Exact Bulking
 function estimateMaxPurchases(coins, baseCost, ratio) {
     if (coins.cmp(baseCost) < 0) return 0;
-    const logCoins = coins.exponent + Math.log10(coins.mantissa);
-    const logCost = baseCost.exponent + Math.log10(baseCost.mantissa);
+    const logRelativeCost = Number(coins.exponent - baseCost.exponent)
+        + Math.log10(coins.mantissa) - Math.log10(baseCost.mantissa);
     const logRatio = Math.log10(ratio);
     const logRMinus1 = Math.log10(ratio - 1);
-    const logX = logCoins - logCost + logRMinus1;
+    const logX = logRelativeCost + logRMinus1;
     if (logX < 15) {
         const X = Math.pow(10, logX);
         return Math.floor(Math.log10(X + 1) / logRatio);
     } else {
-        return Math.floor(logX / logRatio);
+        return Math.min(Number.MAX_SAFE_INTEGER, Math.floor(logX / logRatio));
     }
 }
 
@@ -154,11 +159,13 @@ const AUTO_COST = cloneBigNum(UPGRADE_CONFIG.autoUnlockCost);
 // Formatter Instance is already provided globally by scripts.js as `formatter`
 
 function formatBigNum(bn) {
-    if (bn.exponent < 3) {
-        return Math.floor(bn.mantissa * Math.pow(10, bn.exponent)).toString();
+    const exponent = Number(bn.exponent);
+    if (!Number.isSafeInteger(exponent)) return `${bn.mantissa}e${bn.exponent}`;
+    if (exponent < 3) {
+        return Math.floor(bn.mantissa * Math.pow(10, exponent)).toString();
     }
     // Returns something like "1.5 Million"
-    return formatter.buildReadableText(bn.mantissa, bn.exponent);
+    return formatter.buildReadableText(bn.mantissa, exponent);
 }
 
 // UI Elements
@@ -195,7 +202,7 @@ let graphSamples = [];
 
 function getCoinLog10() {
     if (state.coins.mantissa <= 0) return 0;
-    return Math.log10(state.coins.mantissa) + state.coins.exponent;
+    return Math.log10(state.coins.mantissa) + Number(state.coins.exponent);
 }
 
 function drawGrowthGraph() {
@@ -383,15 +390,15 @@ const SAVE_KEY = "infiniteCoinClickerSave";
 
 function saveGame() {
     const saveData = {
-        coins: { m: state.coins.mantissa, e: state.coins.exponent },
-        multiplier: { m: state.multiplier.mantissa, e: state.multiplier.exponent },
-        costPlus1: { m: state.costPlus1.mantissa, e: state.costPlus1.exponent },
-        costBetterAdd: { m: state.costBetterAdd.mantissa, e: state.costBetterAdd.exponent },
+        coins: state.coins,
+        multiplier: state.multiplier,
+        costPlus1: state.costPlus1,
+        costBetterAdd: state.costBetterAdd,
         betterAddLevel: state.betterAddLevel,
         hasAutoclicker: state.hasAutoclicker,
         autoPurchases: state.autoPurchases,
-        costStrongerAuto: { m: state.costStrongerAuto.mantissa, e: state.costStrongerAuto.exponent },
-        growthRate: { m: state.growthRate.mantissa, e: state.growthRate.exponent },
+        costStrongerAuto: state.costStrongerAuto,
+        growthRate: state.growthRate,
         hype: state.hype,
         burstTimer: state.burstTimer
     };

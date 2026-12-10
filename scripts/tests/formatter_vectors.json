@@ -135,6 +135,69 @@
             "expectedAbbreviation": "FmMcU",
             "expectedReadableText": "1 Femtomicromillion",
             "expectedAbbreviationText": "1 FmMcU"
+        },
+        {
+            "id": "e312",
+            "mantissa": 1,
+            "exponent": 312,
+            "expectedFullName": "Centretillion",
+            "expectedAbbreviation": "TCe",
+            "expectedReadableText": "1 Centretillion",
+            "expectedAbbreviationText": "1 TCe"
+        },
+        {
+            "id": "e903",
+            "mantissa": 1,
+            "exponent": 903,
+            "expectedFullName": "Trecentillion",
+            "expectedAbbreviation": "Tr",
+            "expectedReadableText": "1 Trecentillion",
+            "expectedAbbreviationText": "1 Tr"
+        },
+        {
+            "id": "e3312",
+            "mantissa": 1,
+            "exponent": 3312,
+            "expectedFullName": "Millicentretillion",
+            "expectedAbbreviation": "MiTCe",
+            "expectedReadableText": "1 Millicentretillion",
+            "expectedAbbreviationText": "1 MiTCe"
+        },
+        {
+            "id": "e3903",
+            "mantissa": 1,
+            "exponent": 3903,
+            "expectedFullName": "Millitrecentillion",
+            "expectedAbbreviation": "MiTr",
+            "expectedReadableText": "1 Millitrecentillion",
+            "expectedAbbreviationText": "1 MiTr"
+        },
+        {
+            "id": "e3000312",
+            "mantissa": 1,
+            "exponent": 3000312,
+            "expectedFullName": "Microcentretillion",
+            "expectedAbbreviation": "McTCe",
+            "expectedReadableText": "1 Microcentretillion",
+            "expectedAbbreviationText": "1 McTCe"
+        },
+        {
+            "id": "e306003",
+            "mantissa": 1,
+            "exponent": 306003,
+            "expectedFullName": "Duocentimillillion",
+            "expectedAbbreviation": "DCeMi",
+            "expectedReadableText": "1 Duocentimillillion",
+            "expectedAbbreviationText": "1 DCeMi"
+        },
+        {
+            "id": "e600003",
+            "mantissa": 1,
+            "exponent": 600003,
+            "expectedFullName": "Ducentimillillion",
+            "expectedAbbreviation": "DuMi",
+            "expectedReadableText": "1 Ducentimillillion",
+            "expectedAbbreviationText": "1 DuMi"
         }
     ],
     "boundaryWindows": [

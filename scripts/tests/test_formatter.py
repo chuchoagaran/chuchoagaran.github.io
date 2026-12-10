@@ -43,6 +43,8 @@ MILLI_ONES = ["", "un", "du", "tri", "quadri", "quin", "sex", "septi", "octi", "
 
 
 def get_tier1_name(index: int) -> str:
+    if index == 104:
+        return "Centretillion"
     if index <= 10:
         return BASICS[index] if index < len(BASICS) else "Decillion"
 
@@ -61,6 +63,8 @@ def get_tier1_name(index: int) -> str:
 
 
 def get_tier_multiplier(t2_index: int) -> str:
+    if t2_index == 102:
+        return "duocenti"
     if t2_index == 1:
         return ""
 

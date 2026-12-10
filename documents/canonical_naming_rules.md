@@ -20,7 +20,9 @@ The formatter uses the following direct names for the first ten groups:
 - `10^27` -> Octillion
 - `10^30` -> Nonillion
 
-For larger Tier 1 names, the formatter builds a Latin stem from these arrays in `templates/js/scripts.js`:
+The 103rd -illion (exponent 312) uses `Centretillion` and the 300th (exponent 903) uses `Trecentillion`, following the [reference list](../scripts/references/insanenumber.md). The same distinction carries into compounds: exponents 3312 and 3903 give `Millicentretillion` and `Millitrecentillion`.
+
+For other larger Tier 1 names, the formatter builds a Latin stem from these arrays in `templates/js/scripts.js`:
 
 - `units`: `Un`, `Duo`, `Tre`, `Quattuor`, `Quin`, `Sex`, `Septen`, `Octo`, `Novem`
 - `tens`: `Deci`, `Viginti`, `Triginta`, `Quadraginta`, `Quinquaginta`, `Sexaginta`, `Septuaginta`, `Octoginta`, `Nonaginta`
@@ -36,6 +38,7 @@ The canonical full-name behavior matches `getFullNameFromExponent(exponent)` exa
 2. Compute `suffixIndex = floor(exponent / 3) - 1`.
 3. If `suffixIndex < 1000`, return `getTier1Name(suffixIndex + 1)`.
 4. Split larger indices into base-1000 digits. Read nonzero digits from highest to lowest. Above the units position, each digit contributes its Latin multiplier followed by the positional prefix: milli, micro, nano, pico, or femto. A digit of one uses the prefix alone.
+   The project spells the upper multiplier 102 as `duocenti` and 200 as `ducenti`. This keeps their names distinct at every tier.
 5. Append the existing Tier 1 name for a nonzero final digit. If the final digit is zero, replace the last vowel of the accumulated prefix with `illion`. Capitalize the first character.
 
 The suffix index `1,001,000` has one micro group and one milli group. It produces `Micromillillion` (`McMi`) at exponent 3,003,003. At the maximum exponent there are six digits including the units position. Naming work therefore requires at most six digit extractions.

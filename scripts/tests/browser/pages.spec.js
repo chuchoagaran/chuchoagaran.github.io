@@ -54,3 +54,30 @@ test("game renders a saved balance with the formatter and persists a purchase", 
     await page.getByRole("link", { name: /back to number reader/i }).click();
     await expect(page.getByLabel("Number notation")).toBeVisible();
 });
+
+test("250 giggle bursts preserve balance and rate across the safe exponent boundary", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+    await page.goto(origin + "/index.html");
+    await page.evaluate(() => {
+        const start = { m: 1, e: Number.MAX_SAFE_INTEGER };
+        localStorage.setItem("infiniteCoinClickerSave", JSON.stringify({ coins: start, growthRate: start }));
+    });
+    await page.goto(origin + "/game.html");
+    const saved = await page.evaluate(() => {
+        const button = document.querySelector("#coin-button");
+        for (let i = 0; i < 250; i++) button.click();
+        document.querySelector("#save-btn").click();
+        return JSON.parse(localStorage.getItem("infiniteCoinClickerSave"));
+    });
+    // Decimal reference recurrence gives 5631.270793983328 starting units.
+    expect(saved.coins.e).toBe("9007199254740994");
+    expect(saved.coins.m).toBeCloseTo(5.631270793983328, 12);
+    expect(saved.growthRate.e).toBe("9007199254740993");
+    expect(saved.growthRate.m).toBeCloseTo(1.33487594073251, 12);
+    await page.reload();
+    await expect(page.locator("#coin-display")).toHaveText(saved.coins.m + "e" + saved.coins.e);
+    // A fresh burst after reload must use the restored exact exponents.
+    await page.locator("#coin-button").dispatchEvent("click");
+    await expect(page.locator("#coin-display")).not.toHaveText(saved.coins.m + "e" + saved.coins.e);
+});
