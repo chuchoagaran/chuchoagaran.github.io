@@ -18,7 +18,7 @@ Follow the repository-wide [AGENTS.md](../AGENTS.md), including its commit attri
 - Reference material is in `scripts/references/` (e.g. `ANTIMATER_DIMENSITON_NOTATION.JS` and `ETERNITYNUM.LUA`).
 
 ## Build and Test
-- Run the formatter parity check with `python scripts/tests/test_formatter_parity.py` from the repository root with Node.js available.
+- Run `npm test` from the repository root for the formatter and both browser pages. Follow the branch and pull request workflow in [AGENTS.md](../AGENTS.md) for substantial changes.
 - Local preview (from repo root):
   - `python -m http.server 8000`
   - then open `http://localhost:8000`

@@ -5,7 +5,7 @@ Convert very large numbers to readable text and notation.
 **Purpose:** Users enter numbers like `1Qa`, `388Qn`, or scientific notation `1e1920`, which are then converted to full text representation and standard notation for readability. References [Googology Wiki](https://googology.fandom.com/wiki/Googology_Wiki) naming conventions.
 
 **Mini Purpose:**
-This tool reads numbers so absurdly large they "make no fucking sense." If you've played Roblox or Antimatter Dimensions, you might wonder how something like `1e1849` is read or abbreviated. Quick-check such values here; only `XeY` scientific format is supported.
+This tool reads numbers so absurdly large they "make no fucking sense." If you've played Roblox or Antimatter Dimensions, you might wonder how something like `1e1849` is read or abbreviated. Quick-check such values here; enter scientific notation or a supported suffix.
 
 ## Tech Stack
 
@@ -18,5 +18,18 @@ This tool reads numbers so absurdly large they "make no fucking sense." If you'v
   - geolology wiki <https://googology.fandom.com/wiki/Googology_Wiki>
 
 ## Support
-- Only supports `XeY` scientific notation input.
-- maximum supported number currently is 1e2999999 
+- Enter scientific notation such as `1e1920` or a suffix such as `12K`. The maximum supported exponent is 2999999.
+- The reader reports the base-10 exponent before display rounding. For example, `999.9999K` has exponent 5 and rounds to `1 Million`. Zero uses exponent 0 for display.
+
+## Tests
+
+From the repository root, install the test dependencies and Chromium once:
+
+```sh
+npm ci
+npx playwright install chromium
+```
+
+Run `npm test` to check the formatter fixtures and edge cases in Node.js, then exercise the reader form and game purchase/save flow in Chromium. Playwright starts the local test server automatically. Use `npm run test:formatter` or `npm run test:browser` to run either part independently.
+
+If you change the Python reference, run `python -m unittest discover -s scripts/tests` and `python scripts/tests/test_formatter_parity.py` to verify its examples and compare it against JavaScript.

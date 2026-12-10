@@ -34,26 +34,13 @@ class InfiniteNumberFormatter {
         // e.g. index 2 → "du" + "milli" = "dumilli" → "Dumillillion"
         this.milliOnes = ["", "un", "du", "tri", "quadri", "quin", "sex", "septi", "octi", "noni"];
         this.maxSupportedExponent = 2999999;
-        this.maxSafeInteger = BigInt(Number.MAX_SAFE_INTEGER);
     }
 
     getSupportedExponentError() {
         return `Maximum supported exponent is ${this.maxSupportedExponent}.`;
     }
 
-    parseIntegerString(rawValue) {
-        if (!/^[+-]?\d+$/.test(rawValue)) {
-            return null;
-        }
-
-        return BigInt(rawValue);
-    }
-
     validateExponentValue(exponentValue) {
-        if (typeof exponentValue !== "number" || !Number.isInteger(exponentValue)) {
-            return { ok: false, error: "Invalid scientific notation." };
-        }
-
         if (!Number.isSafeInteger(exponentValue)) {
             return { ok: false, error: "Exponent must be a safe integer." };
         }
@@ -63,39 +50,6 @@ class InfiniteNumberFormatter {
         }
 
         return { ok: true, exponent: exponentValue };
-    }
-
-    validateScientificExponent(rawExponent) {
-        const parsedExponent = this.parseIntegerString(rawExponent);
-
-        if (parsedExponent === null) {
-            return { ok: false, error: "Invalid scientific notation." };
-        }
-
-        if (parsedExponent > this.maxSafeInteger || parsedExponent < -this.maxSafeInteger) {
-            return { ok: false, error: "Exponent must be a safe integer." };
-        }
-
-        return this.validateExponentValue(Number(parsedExponent));
-    }
-
-    getMantissaBase10Exponent(rawMantissa) {
-        const unsignedMantissa = rawMantissa.replace(/^[+-]/, "");
-        const parts = unsignedMantissa.split(".");
-        const integerPart = parts[0] || "";
-        const fractionalPart = parts[1] || "";
-        const trimmedIntegerPart = integerPart.replace(/^0+/, "");
-
-        if (trimmedIntegerPart.length > 0) {
-            return trimmedIntegerPart.length - 1;
-        }
-
-        const firstNonZeroIndex = fractionalPart.search(/[1-9]/);
-        if (firstNonZeroIndex === -1) {
-            return 0;
-        }
-
-        return -(firstNonZeroIndex + 1);
     }
 
     getSuffixInfo(suffixInput) {
@@ -117,45 +71,25 @@ class InfiniteNumberFormatter {
         return suffixTable[suffixInput] || null;
     }
 
-    parseScientificInput(rawMantissa, rawExponent) {
-        const mantissa = Number(rawMantissa);
-        const exponentValidation = this.validateScientificExponent(rawExponent);
+    parseCoefficient(raw, baseExponent, suffix) {
+        const unsigned = raw.replace(/^[+-]/, "");
+        const [integer, fraction = ""] = unsigned.split(".");
+        const digits = integer + fraction;
+        const first = digits.search(/[1-9]/);
+        // Locate the decimal point before converting digits to Number. A coefficient
+        // can overflow or underflow on its own even when the scaled value is small.
+        const exponent = first < 0 ? 0 : baseExponent + (integer.length - first - 1);
+        const validation = this.validateExponentValue(exponent);
+        if (!validation.ok) return validation;
 
-        if (!Number.isFinite(mantissa)) {
-            return { ok: false, error: "Invalid scientific notation." };
-        }
-
-        if (!exponentValidation.ok) {
-            return { ok: false, error: exponentValidation.error };
-        }
-
-        return {
-            ok: true,
-            mantissa,
-            exponent: exponentValidation.exponent,
-            normalized: `${mantissa}e${exponentValidation.exponent}`
-        };
-    }
-
-    parseSuffixInput(rawMantissa, suffixInfo) {
-        const mantissaExponent = this.getMantissaBase10Exponent(rawMantissa);
-        const exponentValidation = this.validateExponentValue(suffixInfo.group * 3 + mantissaExponent);
-
-        if (!exponentValidation.ok) {
-            return { ok: false, error: exponentValidation.error };
-        }
-
-        const mantissa = Number(rawMantissa);
-        if (!Number.isFinite(mantissa)) {
-            return { ok: false, error: "Invalid number before suffix." };
-        }
-
-        return {
-            ok: true,
-            mantissa,
-            exponent: exponentValidation.exponent,
-            normalized: `${mantissa}${suffixInfo.label}`
-        };
+        const sign = raw.startsWith("-") ? "-" : "";
+        const coefficient = first < 0 ? "0" : sign + digits[first] + "." + digits.slice(first + 1);
+        let end = fraction.length;
+        while (end > 0 && fraction[end - 1] === "0") end--;
+        const fractionLabel = fraction.slice(0, end);
+        const integerLabel = integer.replace(/^0+/, "") || "0";
+        const label = (first < 0 ? "" : sign) + integerLabel + (fractionLabel ? "." + fractionLabel : "");
+        return { ok: true, coefficient, exponent, normalized: label + (suffix || "e" + baseExponent) };
     }
 
     getSuffixIndexFromExponent(exponent) {
@@ -188,23 +122,25 @@ class InfiniteNumberFormatter {
         };
     }
 
-    getDisplayValueParts(mantissa, exponent) {
-        const normalized = this.normalizeDisplayValue(mantissa, exponent);
-        const displayMantissa = Math.round(normalized.displayMantissa * 1000) / 1000;
-
-        return {
-            exponent: normalized.exponent,
-            displayMantissa
-        };
+    getDisplayState(coefficient, magnitude) {
+        const shift = magnitude < 3 ? magnitude : magnitude % 3;
+        const scaled = Number(coefficient + "e" + shift);
+        let displayMantissa = Math.round(scaled * 1000) / 1000;
+        let groupExponent = magnitude;
+        if (Math.abs(displayMantissa) === 1000) {
+            const nextGroup = (Math.floor(magnitude / 3) + 1) * 3;
+            if (nextGroup <= this.maxSupportedExponent) {
+                groupExponent = nextGroup;
+                displayMantissa = Math.sign(displayMantissa);
+            }
+        }
+        return { displayMantissa, groupInfo: this.getGroupInfoFromExponent(groupExponent) };
     }
 
     getNormalizedFormatterState(mantissa, exponent) {
-        const displayValue = this.getDisplayValueParts(mantissa, exponent);
-
-        return {
-            ...displayValue,
-            groupInfo: this.getGroupInfoFromExponent(displayValue.exponent)
-        };
+        if (mantissa === 0) return this.getDisplayState("0", 0);
+        const [coefficient, order] = mantissa.toExponential().split("e");
+        return this.getDisplayState(coefficient, exponent + Number(order));
     }
 
     // Handles the core 10 to 999 combinations
@@ -276,22 +212,11 @@ class InfiniteNumberFormatter {
         return this.getFullNameFromGroupInfo(this.getGroupInfoFromExponent(exponent));
     }
 
-    normalizeDisplayValue(mantissa, exponent) {
-        let adjustedExponent = exponent;
-        let displayMantissa = mantissa * (10 ** (adjustedExponent % 3));
-
-        // Keep display mantissa in [1, 1000) by carrying powers of 1000 into exponent.
-        while (Math.abs(displayMantissa) >= 1000) {
-            displayMantissa /= 1000;
-            adjustedExponent += 3;
-        }
-
-        return { displayMantissa, exponent: adjustedExponent };
+    buildReadableText(mantissa, exponent) {
+        return this.readableText(this.getNormalizedFormatterState(mantissa, exponent));
     }
 
-    buildReadableText(mantissa, exponent) {
-        const formatterState = this.getNormalizedFormatterState(mantissa, exponent);
-
+    readableText(formatterState) {
         if (formatterState.groupInfo.isUnderThousand) {
             return `${formatterState.displayMantissa} (under a thousand)`;
         }
@@ -368,8 +293,10 @@ class InfiniteNumberFormatter {
     }
 
     buildAbbreviationText(mantissa, exponent) {
-        const formatterState = this.getNormalizedFormatterState(mantissa, exponent);
+        return this.abbreviationText(this.getNormalizedFormatterState(mantissa, exponent));
+    }
 
+    abbreviationText(formatterState) {
         const suffix = this.getAbbreviationFromGroupInfo(formatterState.groupInfo);
 
         if (!suffix) {
@@ -386,12 +313,14 @@ class InfiniteNumberFormatter {
             return { ok: false, error: "Please enter a value." };
         }
 
-        const scientificMatch = input.match(/^([+-]?\d*\.?\d+)\s*[eE]\s*([+-]?\d+)$/);
+        const scientificMatch = input.match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*[eE]\s*([+-]?\d+)$/);
         if (scientificMatch) {
-            return this.parseScientificInput(scientificMatch[1], scientificMatch[2]);
+            const base = this.validateExponentValue(Number(scientificMatch[2]));
+            if (!base.ok) return base;
+            return this.parseCoefficient(scientificMatch[1], base.exponent);
         }
 
-        const suffixMatch = input.match(/^([+-]?\d*\.?\d+)\s*([a-zA-Z]{1,3})$/);
+        const suffixMatch = input.match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*([a-zA-Z]{1,3})$/);
         if (suffixMatch) {
             const rawMantissa = suffixMatch[1];
             const suffixInput = suffixMatch[2].toLowerCase();
@@ -404,12 +333,12 @@ class InfiniteNumberFormatter {
                 };
             }
 
-            return this.parseSuffixInput(rawMantissa, suffixInfo);
+            return this.parseCoefficient(rawMantissa, 3 * suffixInfo.group, suffixInfo.label);
         }
 
         return {
             ok: false,
-            error: "Unsupported format. Examples: 1e1920, 1e19346"
+            error: "Unsupported format. Examples: 1e1920, 388Qn, 1Qa"
         };
     }
 
@@ -420,12 +349,13 @@ class InfiniteNumberFormatter {
             return parsed;
         }
 
+        const state = this.getDisplayState(parsed.coefficient, parsed.exponent);
         return {
             ok: true,
             normalized: parsed.normalized,
             exponent: parsed.exponent,
-            fullText: this.buildReadableText(parsed.mantissa, parsed.exponent),
-            abbreviation: this.buildAbbreviationText(parsed.mantissa, parsed.exponent)
+            fullText: this.readableText(state),
+            abbreviation: this.abbreviationText(state)
         };
     }
 
@@ -457,7 +387,7 @@ function setupMiniReader() {
             `Input: ${result.normalized}`,
             `Exponent (base 10): ${result.exponent}`,
             `Readable: ${result.fullText}`,
-            `Abbviration: ${result.abbreviation}`
+            `Abbreviation: ${result.abbreviation}`
         ].join("\n");
     };
 

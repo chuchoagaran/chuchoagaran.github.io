@@ -1,0 +1,13 @@
+{
+  "name": "infinite-number-reader",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:formatter && npm run test:browser",
+    "test:formatter": "node scripts/references/test_formatter.js && node --test scripts/tests/reader.test.js",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "sirv": "^3.0.2"
+  }
+}
