@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 
@@ -100,18 +101,25 @@ def get_full_name_from_exponent(exponent: int) -> str:
 
 
 def normalize_display_value(mantissa: float, exponent: int) -> tuple[float, int]:
-    adjusted_exponent = exponent
-    display_mantissa = mantissa * (10 ** (adjusted_exponent % 3))
-
-    while abs(display_mantissa) >= 1000:
-        display_mantissa /= 1000
-        adjusted_exponent += 3
-
-    return display_mantissa, adjusted_exponent
+    if mantissa == 0:
+        return 0, 0
+    coefficient = Decimal(str(mantissa))
+    order = coefficient.adjusted()
+    magnitude = exponent + order
+    shift = magnitude if magnitude < 3 else magnitude % 3
+    # Anything below this point rounds to zero at display precision.
+    display = 0 if shift < -4 else float(coefficient.scaleb(shift - order))
+    if abs(round_like_js(display)) == 1000:
+        next_group = (magnitude // 3 + 1) * 3
+        if next_group <= 2999999:
+            return math.copysign(1, display), next_group
+    return display, magnitude
 
 
 def round_like_js(value: float) -> float | int:
-    rounded = round(value * 1000) / 1000
+    scaled = value * 1000
+    lower = math.floor(scaled)
+    rounded = (lower + (scaled - lower >= 0.5)) / 1000
     if isinstance(rounded, float) and rounded.is_integer():
         return int(rounded)
     return rounded
