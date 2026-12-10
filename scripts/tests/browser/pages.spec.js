@@ -27,8 +27,8 @@ test("reader submits notation and recovers after an invalid exponent", async ({ 
     for (const [notation, readable, abbrev] of [
         ["1e51", "1 Sexdecillion", "1 SxDe"],
         ["1e60", "1 Novemdecillion", "1 NoDe"],
-        ["1e3000003", "1 Millinillinillion", "1 Mc"],
-        ["1e3000012", "1 Millinillitrillion", "1 McT"],
+        ["1e3000003", "1 Micrillion", "1 Mc"],
+        ["1e3000012", "1 Microtrillion", "1 McT"],
     ]) {
         await input.fill(notation);
         await input.press("Enter");

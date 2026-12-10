@@ -10,12 +10,11 @@ Preview the site from the repository root with `python -m http.server 8000`. Run
 
 ## Naming convention
 
-Keep ONE uniform full-name system across the reader, game, Python reference, and docs (do not add mode toggles or alternate naming selectors):
+Keep ONE uniform Roblox / incremental-game naming system across the reader, game, Python reference, and docs (do not add mode toggles or alternate naming selectors):
 
-- Use **Conway–Wechsler** across the entire safe-integer exponent range (`Tresvigintillion` at `1e72`, `Trescentillion` at `1e312`, `Trecentillion` at `1e903`, `Millinillion` at `1e3003`, `Millinillinillion` at `1e3000003`, `Millinillitrillion` at `1e3000012`, etc.).
-- **Do NOT use strict Conway–Wechsler** for dictionary decillions: always use English dictionary **`Sexdecillion`** (`1e51`, chunk `16` → `sexdecilli`) and **`Novemdecillion`** (`1e60`, chunk `19` → `novemdecilli`), never `Sedecillion` or `Novendecillion`.
-- **Do NOT use Bowers coinages** (`Centretillion`, `Millillion`, `Micrillion`, `Nanillion`, `Picillion`, `Femtillion`, etc.) anywhere in full names.
-- Keep **EternityNum**-derived abbreviations (`K`, `M`, `B`, `T`, `Qd`, `Qn`, …, `Mi`, `Mc`, `Na`, `Pi`, `Fm`) and accept both EternityNum (`Qd`, `Qn`, `De`) and Antimatter Dimensions (`Qa`, `Qt`, `Dc`) input suffixes.
+- **Tier 1 (`10^3`–`10^3000`, indices `0..999`):** Use clean dictionary/Latin spellings with single leading capitalization and Conway–Wechsler liaisons (`Tresvigintillion` at `1e72`, `Trescentillion` at `1e312`, `Trecentillion` at `1e903`, `Sexcentillion` at `1e321`, `Sescentillion` at `1e1803`). Always use English dictionary **`Sexdecillion`** (`1e51`, `16 -> sexdeci`) and **`Novemdecillion`** (`1e60`, `19 -> novemdeci`) — never strict Conway `Sedecillion` or `Novendecillion`, and never `Centretillion`.
+- **Tier 2+ (`10^3003` through `10^9007199254740991`):** Use **Bowers / Munafo / Roblox EternityNum** SI-style tier prefixes (`milli`, `micro`, `nano`, `pico`, `femto`) matching the abbreviations (`Mi` → `Millillion`, `Mc` → `Micrillion`, `Na` → `Nanillion`, `Pi` → `Picillion`, `Fm` → `Femtillion`, `DMi` → `Dumillillion`, `McT` → `Microtrillion`, `McMi` → `Micromillillion`, etc.). Do NOT use Conway `-nilli-` chaining (`Millinillion`, `Millinillinillion`, etc.).
+- **Abbreviations:** Keep **EternityNum**-derived abbreviations (`K`, `M`, `B`, `T`, `Qd`, `Qn`, …, `Mi`, `Mc`, `Na`, `Pi`, `Fm`) and accept both EternityNum (`Qd`, `Qn`, `De`) and Antimatter Dimensions (`Qa`, `Qt`, `Dc`) input suffixes.
 
 ## Branches and pull requests
 
