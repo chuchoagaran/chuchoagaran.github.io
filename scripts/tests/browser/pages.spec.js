@@ -24,6 +24,22 @@ test("reader submits notation and recovers after an invalid exponent", async ({ 
     await input.fill("1e2.5");
     await input.press("Enter");
     await expect(output).toContainText("Error: Unsupported format");
+    const style = page.getByLabel("Number names");
+    await expect(style).toHaveValue("traditional");
+    for (const [notation, traditional, conway] of [
+        ["1e60", "Novemdecillion", "Novendecillion"],
+        ["1e51", "Sexdecillion", "Sedecillion"],
+        ["1e3000003", "Micrillion", "Millinillinillion"],
+    ]) {
+        await input.fill(notation);
+        await input.press("Enter");
+        await expect(output).toContainText("Readable: 1 " + traditional);
+        await style.selectOption("conway");
+        await expect(output).toContainText("Readable: 1 " + conway);
+        await style.selectOption("traditional");
+        await expect(output).toContainText("Readable: 1 " + traditional);
+    }
+    await style.selectOption("conway");
     await input.fill("1e3000003");
     await input.press("Enter");
     await expect(output).toContainText("Readable: 1 Millinillinillion");

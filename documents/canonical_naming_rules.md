@@ -2,7 +2,20 @@
 
 The reader and game share a short-scale formatter. For a normalized decimal exponent of at least 3, the name index is `floor(exponent / 3) - 1`. The reader accepts integer exponents up to `9,007,199,254,740,991`, JavaScript’s largest safe integer. It checks both the input exponent and the exponent after scaling the coefficient.
 
-Full readable names follow the **Conway–Wechsler** system (using the Wikipedia / Miakinen standard with `quin` for 5 and recursive base-1000 `-illi-` / `nilli` chaining). Abbreviations follow the project’s **EternityNum** (`scripts/references/ETERNITYNUM.LUA`) short-suffix and multi-tier token tables, with uppercase `K` and a fix for Lua’s single-unit low-chunk collision.
+Full readable names default to the project’s **Traditional (original reader)** rules (matching English dictionary spellings such as `Sexdecillion` and `Novemdecillion` plus the historical milli/micro/nano/pico/femto compound scheme), with **Conway–Wechsler** selectable as an alternate mode. Abbreviations follow the project’s **EternityNum** (`scripts/references/ETERNITYNUM.LUA`) short-suffix and multi-tier token tables, with uppercase `K` and a fix for Lua’s single-unit low-chunk collision.
+
+## Default names
+
+The reader and clicker default to the project’s original naming rules. The reader’s **Number names** selector changes the full name for the same value. The exponent, display precision, and abbreviation are shared.
+
+| Input | Traditional (original reader) | Conway–Wechsler |
+|---|---|---|
+| `1e51` | Sexdecillion | Sedecillion |
+| `1e60` | Novemdecillion | Novendecillion |
+| `1e3003` | Millillion | Millinillion |
+| `1e3000003` | Micrillion | Millinillinillion |
+
+The first two traditional spellings are English dictionary names. Higher compounds follow the reader’s historical milli, micro, nano, pico, and femto rules. [Wolfram MathWorld](https://mathworld.wolfram.com/LargeNumber.html) · [Historical naming rules](https://github.com/chuchoagaran/chuchoagaran.github.io/blob/087895e/documents/canonical_naming_rules.md)
 
 ## Display Categories Under 10^3
 
@@ -11,7 +24,7 @@ Full readable names follow the **Conway–Wechsler** system (using the Wikipedia
 
 ## Canonical Full-Name Algorithm (Conway–Wechsler)
 
-The canonical full-name behavior matches `getFullNameFromExponent(exponent)` exactly.
+The following rules apply when Conway–Wechsler is selected.
 
 1. If `exponent < 3`, return `Under a Thousand`.
 2. Compute `suffixIndex = floor(exponent / 3) - 1`.
@@ -41,7 +54,7 @@ The canonical full-name behavior matches `getFullNameFromExponent(exponent)` exa
 
 Because every `0..999` stem is distinct and contains `illi` only at the end, every short-scale group has a mathematically unique Conway–Wechsler full name.
 
-## Worked Full-Name Examples
+## Worked Conway–Wechsler Examples
 
 - `10^3` -> `Thousand`
 - `10^6` -> `Million`
@@ -82,22 +95,24 @@ The canonical abbreviation behavior matches `getLuaStyleAbbreviationSuffix(expon
 
 ## Name-to-Abbreviation Parity Rules
 
-Every documented example resolves to one canonical Conway–Wechsler full name and one canonical EternityNum-style abbreviation:
+Every documented example resolves to one default Traditional full name, one optional Conway–Wechsler full name, and one shared EternityNum-style abbreviation:
 
-| Exponent | Full name (Conway–Wechsler) | Abbreviation (EternityNum) |
-|----------|-----------------------------|----------------------------|
-| `10^3` | `Thousand` | `K` |
-| `10^6` | `Million` | `M` |
-| `10^33` | `Decillion` | `De` |
-| `10^72` | `Tresvigintillion` | `TVt` |
-| `10^312` | `Trescentillion` | `TCe` |
-| `10^903` | `Trecentillion` | `Tr` |
-| `10^3003` | `Millinillion` | `Mi` |
-| `10^3006` | `Millimillion` | `MiU` |
-| `10^6003` | `Billinillion` | `DMi` |
-| `10^3000003` | `Millinillinillion` | `Mc` |
-| `10^3000012` | `Millinillitrillion` | `McT` |
-| `10^3003003` | `Millimillinillion` | `McMi` |
-| `10^3000000003` | `Millinillinillinillion` | `Na` |
-| `10^3000000000003` | `Millinillinillinillinillion` | `Pi` |
-| `10^3000000000000003` | `Millinillinillinillinillinillion` | `Fm` |
+| Exponent | Traditional (default) | Conway–Wechsler (optional) | Abbreviation (EternityNum) |
+|----------|-----------------------|----------------------------|----------------------------|
+| `10^3` | `Thousand` | `Thousand` | `K` |
+| `10^6` | `Million` | `Million` | `M` |
+| `10^33` | `Decillion` | `Decillion` | `De` |
+| `10^51` | `Sexdecillion` | `Sedecillion` | `SxDe` |
+| `10^60` | `Novemdecillion` | `Novendecillion` | `NoDe` |
+| `10^72` | `TreVigintillion` | `Tresvigintillion` | `TVt` |
+| `10^312` | `Centretillion` | `Trescentillion` | `TCe` |
+| `10^903` | `Trecentillion` | `Trecentillion` | `Tr` |
+| `10^3003` | `Millillion` | `Millinillion` | `Mi` |
+| `10^3006` | `Millimillion` | `Millimillion` | `MiU` |
+| `10^6003` | `Dumillillion` | `Billinillion` | `DMi` |
+| `10^3000003` | `Micrillion` | `Millinillinillion` | `Mc` |
+| `10^3000012` | `Microtrillion` | `Millinillitrillion` | `McT` |
+| `10^3003003` | `Micromillillion` | `Millimillinillion` | `McMi` |
+| `10^3000000003` | `Nanillion` | `Millinillinillinillion` | `Na` |
+| `10^3000000000003` | `Picillion` | `Millinillinillinillinillion` | `Pi` |
+| `10^3000000000000003` | `Femtillion` | `Millinillinillinillinillinillion` | `Fm` |

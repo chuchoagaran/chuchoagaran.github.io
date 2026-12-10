@@ -1,5 +1,6 @@
 class InfiniteNumberFormatter {
-    constructor() {
+    constructor(namingStyle = "traditional") {
+        this.namingStyle = namingStyle;
         // Base numbers (Index 1 = 10^3, Index 2 = 10^6)
         this.basics = [
             "", "Thousand", "Million", "Billion", "Trillion", "Quadrillion",
@@ -10,6 +11,10 @@ class InfiniteNumberFormatter {
         this.firstOnes = ["", "U", "D", "T", "Qd", "Qn", "Sx", "Sp", "Oc", "No"];
         this.secondOnes = ["", "De", "Vt", "Tg", "qg", "Qg", "sg", "Sg", "Og", "Ng"];
         this.thirdOnes = ["", "Ce", "Du", "Tr", "Qa", "Qi", "Se", "Si", "Ot", "Ni"];
+
+        this.units = ["", "Un", "Duo", "Tre", "Quattuor", "Quin", "Sex", "Septen", "Octo", "Novem"];
+        this.tens = ["", "Deci", "Viginti", "Triginta", "Quadraginta", "Quinquaginta", "Sexaginta", "Septuaginta", "Octoginta", "Nonaginta"];
+        this.hundreds = ["", "Centi", "Ducenti", "Trecenti", "Quadringenti", "Quingenti", "Sescenti", "Septingenti", "Octingenti", "Nongenti"];
 
         // Conway–Wechsler standard stems for chunks 0..9
         this.conwayShortStems = [
@@ -39,6 +44,8 @@ class InfiniteNumberFormatter {
             "DEnT", "TEnt", "TeEnt", "PeEnt", "HeEnt", "HpEnt", "OcEnt", "EnEnt", "Hect", "MeHect"
         ];
 
+        this.milliOnes = ["", "un", "du", "tri", "quadri", "quin", "sex", "septi", "octi", "noni"];
+        this.tierPrefixes = ["", "milli", "micro", "nano", "pico", "femto"];
         this.maxSupportedExponent = Number.MAX_SAFE_INTEGER;
     }
 
@@ -169,24 +176,61 @@ class InfiniteNumberFormatter {
         return stem + "illi";
     }
 
-    // Handles single-chunk names (index = suffixIndex + 1, so 1 = Thousand, 2 = Million, ..., 1000 = 999th -illion)
     getTier1Name(index) {
-        if (index <= 0) return "";
-        if (index === 1) return "Thousand";
+        if (index === 17) return "Sexdecillion";
+        if (index === 20) return "Novemdecillion";
+        if (index === 104) return "Centretillion";
+        if (index <= 10) return this.basics[index] || "Decillion";
 
-        const stem = this.getConwayChunkStem(index - 1);
-        return stem.charAt(0).toUpperCase() + stem.slice(1) + "on";
+        let n = index - 1;
+        let u = n % 10;
+        let t = Math.floor(n / 10) % 10;
+        let h = Math.floor(n / 100) % 10;
+
+        // Slap them together: Units + Tens + Hundreds
+        let name = this.units[u] + this.tens[t] + this.hundreds[h];
+
+        // Clean up double vowels for proper spelling
+        name = name.replace(/ii/g, "i").replace(/aa/g, "a").replace(/oo/g, "o").replace(/ao/g, "o");
+
+        // Strip trailing vowel before adding "llion"
+        if (name.match(/[aeiou]$/i)) {
+            name = name.slice(0, -1);
+        }
+
+        return name + "illion";
+    }
+
+    getTierMultiplier(chunk) {
+        if (chunk === 102) return "duocenti"; // 200 already uses ducenti.
+        if (chunk === 1) return "";
+        const ones = this.milliOnes[chunk % 10];
+        const tens = this.tens[Math.floor(chunk / 10) % 10].toLowerCase();
+        const hundreds = this.hundreds[Math.floor(chunk / 100)].toLowerCase();
+        return (ones + tens + hundreds).replace(/ii/g, "i").replace(/aa/g, "a");
     }
 
     getFullNameFromGroupInfo({ suffixIndex, chunks, isUnderThousand }) {
         if (isUnderThousand) return "Under a Thousand";
-        if (suffixIndex === 0) return "Thousand";
+        if (this.namingStyle === "conway" && suffixIndex > 0) {
+            const stem = chunks.slice().reverse().map(chunk => this.getConwayChunkStem(chunk)).join("");
+            return stem.charAt(0).toUpperCase() + stem.slice(1) + "on";
+        }
+        if (suffixIndex < 1000) return this.getTier1Name(suffixIndex + 1);
 
         let name = "";
-        for (let tier = chunks.length - 1; tier >= 0; tier--) {
-            name += this.getConwayChunkStem(chunks[tier]);
+        for (let tier = chunks.length - 1; tier > 0; tier--) {
+            if (chunks[tier]) {
+                name += this.getTierMultiplier(chunks[tier]) + this.tierPrefixes[tier];
+            }
         }
-        return name.charAt(0).toUpperCase() + name.slice(1) + "on";
+        if (chunks[0]) {
+            name += this.getTier1Name(chunks[0] + 1).toLowerCase();
+        } else {
+            // Terminal milli -> millillion, micro -> micrillion, nano -> nanillion.
+            name = name.slice(0, -1) + "illion";
+        }
+        return name.charAt(0).toUpperCase() + name.slice(1);
     }
 
     getFullNameFromExponent(exponent) {
@@ -338,10 +382,18 @@ function setupMiniReader() {
         ].join("\n");
     };
 
+    const style = document.getElementById("naming-style");
+    const conway = new InfiniteNumberFormatter("conway");
+    function convert() {
+        const reader = style.value === "conway" ? conway : formatter;
+        renderResult(reader.convertInput(input.value));
+    }
+    style.addEventListener("change", () => {
+        if (input.value.trim()) convert();
+    });
     form.addEventListener("submit", (event) => {
         event.preventDefault();
-        const value = input.value.trim();
-        renderResult(formatter.convertInput(value));
+        convert();
     });
 }
 

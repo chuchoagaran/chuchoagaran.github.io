@@ -22,16 +22,9 @@ FIRST_ONES = ["", "U", "D", "T", "Qd", "Qn", "Sx", "Sp", "Oc", "No"]
 SECOND_ONES = ["", "De", "Vt", "Tg", "qg", "Qg", "sg", "Sg", "Og", "Ng"]
 THIRD_ONES = ["", "Ce", "Du", "Tr", "Qa", "Qi", "Se", "Si", "Ot", "Ni"]
 
-CONWAY_SHORT_STEMS = [
-    "nilli", "milli", "billi", "trilli", "quadrilli",
-    "quintilli", "sextilli", "septilli", "octilli", "nonilli",
-]
-
-CONWAY_UNITS = ["", "un", "duo", "tre", "quattuor", "quin", "se", "septe", "octo", "nove"]
-CONWAY_TENS = ["", "deci", "viginti", "triginta", "quadraginta", "quinquaginta", "sexaginta", "septuaginta", "octoginta", "nonaginta"]
-CONWAY_TENS_FLAGS = ["", "N", "MS", "NS", "NS", "NS", "N", "N", "MX", ""]
-CONWAY_HUNDREDS = ["", "centi", "ducenti", "trecenti", "quadringenti", "quingenti", "sescenti", "septingenti", "octingenti", "nongenti"]
-CONWAY_HUNDREDS_FLAGS = ["", "NX", "N", "NS", "NS", "NS", "N", "N", "MX", ""]
+UNITS = ["", "Un", "Duo", "Tre", "Quattuor", "Quin", "Sex", "Septen", "Octo", "Novem"]
+TENS = ["", "Deci", "Viginti", "Triginta", "Quadraginta", "Quinquaginta", "Sexaginta", "Septuaginta", "Octoginta", "Nonaginta"]
+HUNDREDS = ["", "Centi", "Ducenti", "Trecenti", "Quadringenti", "Quingenti", "Sescenti", "Septingenti", "Octingenti", "Nongenti"]
 
 TIER2 = [
     "", "Mi", "Mc", "Na", "Pi", "Fm", "At", "Zp", "Yc", "Xo", "Ve", "Me",
@@ -46,52 +39,46 @@ TIER2 = [
     "DEnT", "TEnt", "TeEnt", "PeEnt", "HeEnt", "HpEnt", "OcEnt", "EnEnt", "Hect", "MeHect",
 ]
 
-
-def get_conway_liaison(unit_digit: int, next_flags: str) -> str:
-    if not next_flags:
-        return ""
-    if unit_digit == 3:
-        return "s" if ("S" in next_flags or "X" in next_flags) else ""
-    if unit_digit == 6:
-        if "S" in next_flags:
-            return "s"
-        if "X" in next_flags:
-            return "x"
-        return ""
-    if unit_digit in (7, 9):
-        if "M" in next_flags:
-            return "m"
-        if "N" in next_flags:
-            return "n"
-        return ""
-    return ""
-
-
-def get_conway_chunk_stem(chunk: int) -> str:
-    if chunk < 10:
-        return CONWAY_SHORT_STEMS[chunk]
-
-    units = chunk % 10
-    tens = (chunk // 10) % 10
-    hundreds = (chunk // 100) % 10
-
-    next_flags = CONWAY_TENS_FLAGS[tens] if tens > 0 else CONWAY_HUNDREDS_FLAGS[hundreds]
-    liaison = get_conway_liaison(units, next_flags) if units > 0 else ""
-    stem = CONWAY_UNITS[units] + liaison + CONWAY_TENS[tens] + CONWAY_HUNDREDS[hundreds]
-
-    if stem and stem[-1] in "ai":
-        stem = stem[:-1]
-
-    return stem + "illi"
+MILLI_ONES = ["", "un", "du", "tri", "quadri", "quin", "sex", "septi", "octi", "noni"]
 
 
 def get_tier1_name(index: int) -> str:
-    if index <= 0:
+    if index == 17:
+        return "Sexdecillion"
+    if index == 20:
+        return "Novemdecillion"
+    if index == 104:
+        return "Centretillion"
+    if index <= 10:
+        return BASICS[index] if index < len(BASICS) else "Decillion"
+
+    number = index - 1
+    units = number % 10
+    tens = (number // 10) % 10
+    hundreds = (number // 100) % 10
+
+    name = UNITS[units] + TENS[tens] + HUNDREDS[hundreds]
+    name = name.replace("ii", "i").replace("aa", "a").replace("oo", "o").replace("ao", "o")
+
+    if name and name[-1].lower() in "aeiou":
+        name = name[:-1]
+
+    return name + "illion"
+
+
+def get_tier_multiplier(t2_index: int) -> str:
+    if t2_index == 102:
+        return "duocenti"
+    if t2_index == 1:
         return ""
-    if index == 1:
-        return "Thousand"
-    stem = get_conway_chunk_stem(index - 1)
-    return stem[:1].upper() + stem[1:] + "on"
+
+    ones = t2_index % 10
+    tens = (t2_index // 10) % 10
+    hundreds = (t2_index // 100) % 10
+
+    prefix = MILLI_ONES[ones] + TENS[tens].lower() + HUNDREDS[hundreds].lower()
+    prefix = prefix.replace("ii", "i").replace("aa", "a")
+    return prefix
 
 
 def get_full_name_from_exponent(exponent: int) -> str:
@@ -101,17 +88,24 @@ def get_full_name_from_exponent(exponent: int) -> str:
     suffix_index = exponent // 3 - 1
     if suffix_index < 0:
         return "Under a Thousand"
-    if suffix_index == 0:
-        return "Thousand"
+    if suffix_index < 1000:
+        return get_tier1_name(suffix_index + 1)
 
-    chunks: list[int] = []
-    remaining = suffix_index
-    while remaining > 0:
-        remaining, chunk = divmod(remaining, 1000)
-        chunks.append(chunk)
-
-    name = "".join(get_conway_chunk_stem(chunk) for chunk in reversed(chunks))
-    return name[:1].upper() + name[1:] + "on"
+    prefixes = ("", "milli", "micro", "nano", "pico", "femto")
+    upper, low = divmod(suffix_index, 1000)
+    parts = []
+    tier = 1
+    while upper:
+        upper, chunk = divmod(upper, 1000)
+        if chunk:
+            parts.append(get_tier_multiplier(chunk) + prefixes[tier])
+        tier += 1
+    name = "".join(reversed(parts))
+    if low:
+        name += get_tier1_name(low + 1).lower()
+    else:
+        name = name[:-1] + "illion"
+    return name[:1].upper() + name[1:]
 
 
 def normalize_display_value(mantissa: float, exponent: int) -> tuple[float, int]:

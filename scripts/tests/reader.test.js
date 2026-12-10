@@ -23,10 +23,10 @@ for (const [input, exponent, readable, abbreviation] of [
     ["1.0625e6", 6, "1.063 Million", "1.063 M"],
     ["-1.0625e6", 6, "-1.062 Million", "-1.062 M"],
     ["1e-9007199254740991", -9007199254740991, "0 (under a thousand)", "0"],
-    ["1e72", 72, "1 Tresvigintillion", "1 TVt"],
-    ["1e312", 312, "1 Trescentillion", "1 TCe"],
-    ["1e3003", 3003, "1 Millinillion", "1 Mi"],
-    ["1e3000012", 3000012, "1 Millinillitrillion", "1 McT"],
+    ["1e72", 72, "1 TreVigintillion", "1 TVt"],
+    ["1e312", 312, "1 Centretillion", "1 TCe"],
+    ["1e3003", 3003, "1 Millillion", "1 Mi"],
+    ["1e3000012", 3000012, "1 Microtrillion", "1 McT"],
     ["1Qd", 15, "1 Quadrillion", "1 Qd"],
     ["1De", 33, "1 Decillion", "1 De"],
     ["1" + "0".repeat(308) + "e-306", 2, "100 (under a thousand)", "100"],
@@ -96,3 +96,12 @@ for (const [label, coins, baseCost, ratio, expected] of [
         assert.equal(count, expected);
     });
 }
+
+test("optional Conway names match the published reader fixtures", () => {
+    const conway = vm.runInContext('new InfiniteNumberFormatter("conway")', context);
+    const { cases } = require("./formatter_vectors.json");
+    for (const row of cases) {
+        assert.equal(conway.getFullNameFromExponent(row.exponent), row.expectedConwayName);
+        assert.equal(conway.getAbbreviationFromExponent(row.exponent), row.expectedAbbreviation);
+    }
+});
