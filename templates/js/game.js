@@ -62,7 +62,9 @@ class BigNum {
 
         if (expDiff >= 0) {
             const adjustedOtherM = other.mantissa / Math.pow(10, Number(expDiff));
-            return new BigNum(this.mantissa - adjustedOtherM, this.exponent);
+            const diff = this.mantissa - adjustedOtherM;
+            if (diff <= 0) return new BigNum(0, 0);
+            return new BigNum(diff, this.exponent);
         } else {
             // "this" is smaller, returning 0 for safety in game bounds
             return new BigNum(0, 0);
@@ -71,6 +73,10 @@ class BigNum {
 
     mul(other) {
         return new BigNum(this.mantissa * other.mantissa, this.exponent + other.exponent);
+    }
+
+    div(other) {
+        return new BigNum(this.mantissa / other.mantissa, this.exponent - other.exponent);
     }
 
     cmp(other) {
@@ -83,12 +89,33 @@ class BigNum {
     }
 
     pow(n) {
+        if (n === 0) return new BigNum(1, 0);
         if (this.mantissa === 0) return new BigNum(0, 0);
+        if (Number.isSafeInteger(n) && n > 0) {
+            let result = new BigNum(1, 0);
+            let base = new BigNum(this.mantissa, this.exponent);
+            let exp = BigInt(n);
+            while (exp > 0n) {
+                if (exp & 1n) result = result.mul(base);
+                exp >>= 1n;
+                if (exp > 0n) base = base.mul(base);
+            }
+            return result;
+        }
         const totalLog = n * Math.log10(this.mantissa);
         const newExp = Math.floor(totalLog);
         const newMan = Math.pow(10, totalLog - newExp);
-        return new BigNum(newMan, BigInt(n) * this.exponent + BigInt(newExp));
+        return new BigNum(newMan, BigInt(Math.trunc(n)) * this.exponent + BigInt(newExp));
     }
+}
+
+// Geometric series total cost: baseCost * (ratio^count - 1) / (ratio - 1)
+function calculateBulkCost(baseCost, ratio, count) {
+    if (count <= 0) return new BigNum(0, 0);
+    if (count === 1) return cloneBigNum(baseCost);
+    const ratioPowN = BigNum.fromNumber(ratio).pow(count);
+    const rnMinus1 = ratioPowN.sub(new BigNum(1, 0));
+    return baseCost.mul(rnMinus1).div(BigNum.fromNumber(ratio - 1));
 }
 
 // Math Utility for Exact Bulking
@@ -99,12 +126,23 @@ function estimateMaxPurchases(coins, baseCost, ratio) {
     const logRatio = Math.log10(ratio);
     const logRMinus1 = Math.log10(ratio - 1);
     const logX = logRelativeCost + logRMinus1;
+    let est;
     if (logX < 15) {
         const X = Math.pow(10, logX);
-        return Math.floor(Math.log10(X + 1) / logRatio);
+        est = Math.floor(Math.log10(X + 1) / logRatio);
     } else {
-        return Math.min(Number.MAX_SAFE_INTEGER, Math.floor(logX / logRatio));
+        est = Math.min(Number.MAX_SAFE_INTEGER, Math.floor(logX / logRatio));
     }
+    est = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, est));
+
+    // Verify against actual total prices so floating-point log error never under- or over-buys.
+    while (est > 0 && coins.cmp(calculateBulkCost(baseCost, ratio, est)) < 0) {
+        est -= 1;
+    }
+    while (est < Number.MAX_SAFE_INTEGER && coins.cmp(calculateBulkCost(baseCost, ratio, est + 1)) >= 0) {
+        est += 1;
+    }
+    return est;
 }
 
 function estimateMaxStrongerAutoExact() {
@@ -327,10 +365,8 @@ function buyAdditiveMax() {
     const num = estimateMaxPurchases(state.coins, state.costPlus1, UPGRADE_CONFIG.addRatio);
     if (num <= 0) return;
 
-    // cost sum = C * (r^n - 1) / (r - 1)
+    const totalCost = calculateBulkCost(state.costPlus1, UPGRADE_CONFIG.addRatio, num);
     const ratioPowN = BigNum.fromNumber(UPGRADE_CONFIG.addRatio).pow(num);
-    const rnMinus1 = ratioPowN.sub(BigNum.fromNumber(1));
-    const totalCost = state.costPlus1.mul(rnMinus1).mul(BigNum.fromNumber(1 / (UPGRADE_CONFIG.addRatio - 1)));
     const additiveGainPerBuy = state.betterAddLevel + 1;
 
     state.coins = state.coins.sub(totalCost);
@@ -347,9 +383,8 @@ function buyBetterAdditiveMax() {
     const num = estimateMaxPurchases(state.coins, state.costBetterAdd, UPGRADE_CONFIG.betterAddRatio);
     if (num <= 0) return;
 
+    const totalCost = calculateBulkCost(state.costBetterAdd, UPGRADE_CONFIG.betterAddRatio, num);
     const ratioPowN = BigNum.fromNumber(UPGRADE_CONFIG.betterAddRatio).pow(num);
-    const rnMinus1 = ratioPowN.sub(BigNum.fromNumber(1));
-    const totalCost = state.costBetterAdd.mul(rnMinus1).mul(BigNum.fromNumber(1 / (UPGRADE_CONFIG.betterAddRatio - 1)));
 
     state.coins = state.coins.sub(totalCost);
     state.betterAddLevel += num;
@@ -373,9 +408,8 @@ btnStrongerAutoMax.addEventListener("click", () => {
     let num = estimateMaxStrongerAutoExact();
     if (num <= 0) return;
 
+    const totalCost = calculateBulkCost(state.costStrongerAuto, UPGRADE_CONFIG.strongerAutoRatio, num);
     const ratioPowN = BigNum.fromNumber(UPGRADE_CONFIG.strongerAutoRatio).pow(num);
-    const rnMinus1 = ratioPowN.sub(BigNum.fromNumber(1));
-    const totalCost = state.costStrongerAuto.mul(rnMinus1).mul(BigNum.fromNumber(1 / (UPGRADE_CONFIG.strongerAutoRatio - 1)));
 
     state.coins = state.coins.sub(totalCost);
     state.autoPurchases += num;

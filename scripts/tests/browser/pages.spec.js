@@ -26,8 +26,12 @@ test("reader submits notation and recovers after an invalid exponent", async ({ 
     await expect(output).toContainText("Error: Unsupported format");
     await input.fill("1e3000003");
     await input.press("Enter");
-    await expect(output).toContainText("Readable: 1 Micrillion");
+    await expect(output).toContainText("Readable: 1 Millinillinillion");
     await expect(output).toContainText("Abbreviation: 1 Mc");
+    await input.fill("1e3000012");
+    await input.press("Enter");
+    await expect(output).toContainText("Readable: 1 Millinillitrillion");
+    await expect(output).toContainText("Abbreviation: 1 McT");
     await input.fill("999.9999K");
     await page.getByRole("button", { name: "Convert" }).click();
     await expect(output).toHaveText([
@@ -80,4 +84,26 @@ test("250 giggle bursts preserve balance and rate across the safe exponent bound
     // A fresh burst after reload must use the restored exact exponents.
     await page.locator("#coin-button").dispatchEvent("click");
     await expect(page.locator("#coin-display")).not.toHaveText(saved.coins.m + "e" + saved.coins.e);
+});
+
+test("buy max purchases exact upgrade counts at geometric-series price boundaries", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+    await page.goto(origin + "/index.html");
+    for (const [coins, expectedCanBuy, expectedMultiplier] of [
+        [{ m: 1.906249999, e: 1 }, "(Can buy: 2)", "x3"],
+        [{ m: 1.90625, e: 1 }, "(Can buy: 3)", "x4"],
+        [{ m: 2.8828125, e: 1 }, "(Can buy: 4)", "x5"],
+    ]) {
+        await page.evaluate((c) => {
+            localStorage.setItem("infiniteCoinClickerSave", JSON.stringify({
+                coins: c,
+                growthRate: { m: 0, e: 0 },
+            }));
+        }, coins);
+        await page.goto(origin + "/game.html");
+        await expect(page.locator("#add-can-buy")).toHaveText(expectedCanBuy);
+        await page.locator("#buy-add-max-btn").click();
+        await expect(page.locator("#multi-display")).toHaveText(expectedMultiplier);
+    }
 });
