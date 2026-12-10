@@ -1,27 +1,8 @@
 # Canonical Naming Rules for Infinite Number Formatter
 
-This document is the Phase 1 source of truth for the current formatter implementation in `templates/js/scripts.js`. It does not attempt to define every possible googology extension. It defines the exact naming behavior that the repository currently supports from `1e0` through `1e2999999` so later phases can test against one deterministic standard.
+The reader and game share a short-scale formatter. For a normalized decimal exponent of at least 3, the name index is `floor(exponent / 3) - 1`. The reader accepts integer exponents up to 9,007,199,254,740,991, JavaScript’s largest safe integer. It checks the input exponent and the exponent after scaling the coefficient.
 
-## Scope and Supported Ceiling
-
-The formatter derives a name group from the exponent using the exact runtime formula:
-
-`suffixIndex = floor(exponent / 3) - 1`
-
-That yields the following project boundaries:
-
-- Exponents below `1e3` do not receive an `-illion` name and are treated as `Under a Thousand`.
-- Tier 1 covers suffix indices `0` through `999`.
-- Tier 2 covers suffix indices `1000` through `999998` within this project.
-- The maximum supported exponent in scope is `1e2999999`.
-
-At the ceiling:
-
-- `suffixIndex = floor(2999999 / 3) - 1 = 999998`
-- `t2Index = floor(999998 / 1000) = 999`
-- `t1Index = 999998 % 1000 = 998`
-
-This means the supported range never requires a Tier 3 naming layer. `1e3000003` is out of scope for Phase 1, because that is where a third naming group would begin.
+The original range ended at exponent 2,999,999. The extended range follows the micrillion, nanillion, picillion, and femtillion anchors in the [repository’s Bowers reference](../scripts/references/insanenumber.md). Compound spellings use the project’s existing Latin multipliers and the suffix tokens from its Lua reference. Other naming systems use different spellings. [Independent micrillion reference](https://www.mrob.com/pub/math/largenum-2.html)
 
 ## Tier 1 Reference Names
 
@@ -54,19 +35,10 @@ The canonical full-name behavior matches `getFullNameFromExponent(exponent)` exa
 1. If `exponent < 3`, the full-name category is `Under a Thousand`.
 2. Compute `suffixIndex = floor(exponent / 3) - 1`.
 3. If `suffixIndex < 1000`, return `getTier1Name(suffixIndex + 1)`.
-4. If `suffixIndex >= 1000`, split into:
- - `t2Index = floor(suffixIndex / 1000)`
- - `t1Index = suffixIndex % 1000`
-5. Build the Tier 2 prefix with `getMilliPrefix(t2Index)`:
- - `t2Index === 1` -> `milli`
- - `2` through `9` -> `milliOnes[t2Index] + "milli"`
- - `10` and above -> `milliOnes[o] + tens[t].toLowerCase() + hundreds[h].toLowerCase() + "milli"`
-6. Build the suffix:
- - if `t1Index === 0`, append `llion`
- - otherwise append `getTier1Name(t1Index + 1).toLowerCase()`
-7. Capitalize the first character of the finished string.
+4. Split larger indices into base-1000 digits. Read nonzero digits from highest to lowest. Above the units position, each digit contributes its Latin multiplier followed by the positional prefix: milli, micro, nano, pico, or femto. A digit of one uses the prefix alone.
+5. Append the existing Tier 1 name for a nonzero final digit. If the final digit is zero, replace the last vowel of the accumulated prefix with `illion`. Capitalize the first character.
 
-This is a two-layer system across the supported range. No Tier 3 naming is required inside project scope.
+The suffix index `1,001,000` has one micro group and one milli group. It produces `Micromillillion` (`McMi`) at exponent 3,003,003. At the maximum exponent there are six digits including the units position. Naming work therefore requires at most six digit extractions.
 
 ## Worked Full-Name Examples
 
@@ -91,13 +63,7 @@ The canonical abbreviation behavior matches `getLuaStyleAbbreviationSuffix(expon
  - `firstOnes = ["", "U", "D", "T", "Qd", "Qn", "Sx", "Sp", "Oc", "No"]`
  - `secondOnes = ["", "De", "Vt", "Tg", "qg", "Qg", "sg", "Sg", "Og", "Ng"]`
  - `thirdOnes = ["", "Ce", "Du", "Tr", "Qa", "Qi", "Se", "Si", "Ot", "Ni"]`
-6. If `suffixIndex` is from `1000` through `999998`, the supported range never exceeds a single higher group, so the canonical construction is:
-
-`getLargeSuffixChunk(floor(suffixIndex / 1000) - 1) + "Mi" + getSmallSuffixChunk(suffixIndex % 1000)`
-
-1. Inside the supported range, only the `Mi` tier token appears because `maxGroup` never exceeds `1` below `1e3000000`.
-
-`getLargeSuffixChunk(index)` first increments positive values by `1`, reduces values above `1000` modulo `1000`, and then returns `getSmallSuffixChunk(adjusted)`.
+6. For larger indices, use the same nonzero base-1000 digits as the readable name. For each upper digit greater than one, emit its small suffix chunk before the positional token. A digit of one emits only the token. Tokens from low to high are `Mi`, `Mc`, `Na`, `Pi`, and `Fm`. Append the units digit’s small suffix chunk.
 
 ## Name-to-Abbreviation Parity Rules
 

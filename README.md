@@ -18,7 +18,8 @@ This tool reads numbers so absurdly large they "make no fucking sense." If you'v
   - geolology wiki <https://googology.fandom.com/wiki/Googology_Wiki>
 
 ## Support
-- Enter scientific notation such as `1e1920` or a suffix such as `12K`. The maximum supported exponent is 2999999.
+- Enter scientific notation such as `1e1920` or a suffix such as `12K`. The maximum supported exponent is 9007199254740991.
+- Try `1e3000003` for one micrillion, `1e3000000003` for one nanillion, or `1e3000000000000003` for one femtillion. See the [naming rules](documents/canonical_naming_rules.md) for compound names.
 - The reader reports the base-10 exponent before display rounding. For example, `999.9999K` has exponent 5 and rounds to `1 Million`. Zero uses exponent 0 for display.
 
 ## Tests

@@ -60,13 +60,9 @@ def get_tier1_name(index: int) -> str:
     return name + "illion"
 
 
-def get_milli_prefix(t2_index: int) -> str:
-    if t2_index <= 0:
-        return ""
+def get_tier_multiplier(t2_index: int) -> str:
     if t2_index == 1:
-        return "milli"
-    if t2_index < 10:
-        return MILLI_ONES[t2_index] + "milli"
+        return ""
 
     ones = t2_index % 10
     tens = (t2_index // 10) % 10
@@ -74,7 +70,7 @@ def get_milli_prefix(t2_index: int) -> str:
 
     prefix = MILLI_ONES[ones] + TENS[tens].lower() + HUNDREDS[hundreds].lower()
     prefix = prefix.replace("ii", "i").replace("aa", "a")
-    return prefix + "milli"
+    return prefix
 
 
 def get_full_name_from_exponent(exponent: int) -> str:
@@ -87,16 +83,20 @@ def get_full_name_from_exponent(exponent: int) -> str:
     if suffix_index < 1000:
         return get_tier1_name(suffix_index + 1)
 
-    t1_index = suffix_index % 1000
-    t2_index = suffix_index // 1000
-    prefix = get_milli_prefix(t2_index)
-
-    if t1_index == 0:
-        suffix = "llion"
+    prefixes = ("", "milli", "micro", "nano", "pico", "femto")
+    upper, low = divmod(suffix_index, 1000)
+    parts = []
+    tier = 1
+    while upper:
+        upper, chunk = divmod(upper, 1000)
+        if chunk:
+            parts.append(get_tier_multiplier(chunk) + prefixes[tier])
+        tier += 1
+    name = "".join(reversed(parts))
+    if low:
+        name += get_tier1_name(low + 1).lower()
     else:
-        suffix = get_tier1_name(t1_index + 1).lower()
-
-    name = prefix + suffix
+        name = name[:-1] + "illion"
     return name[:1].upper() + name[1:]
 
 
@@ -111,7 +111,7 @@ def normalize_display_value(mantissa: float, exponent: int) -> tuple[float, int]
     display = 0 if shift < -4 else float(coefficient.scaleb(shift - order))
     if abs(round_like_js(display)) == 1000:
         next_group = (magnitude // 3 + 1) * 3
-        if next_group <= 2999999:
+        if next_group <= 2**53 - 1:
             return math.copysign(1, display), next_group
     return display, magnitude
 
@@ -165,7 +165,7 @@ def get_lua_style_abbreviation(exponent: int) -> str:
 
     original_index = suffix_index
     output = ""
-    max_group = int(math.log10(suffix_index) / 3)
+    max_group = (len(str(suffix_index)) - 1) // 3
 
     for group_index in range(max_group, -1, -1):
         group_divisor = 10 ** (group_index * 3)

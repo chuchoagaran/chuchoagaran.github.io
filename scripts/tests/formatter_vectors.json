@@ -63,6 +63,78 @@
             "expectedAbbreviation": "Mi",
             "expectedReadableText": "100 Millillion",
             "expectedAbbreviationText": "100 Mi"
+        },
+        {
+            "id": "e3000003",
+            "mantissa": 1,
+            "exponent": 3000003,
+            "expectedFullName": "Micrillion",
+            "expectedAbbreviation": "Mc",
+            "expectedReadableText": "1 Micrillion",
+            "expectedAbbreviationText": "1 Mc"
+        },
+        {
+            "id": "e3000006",
+            "mantissa": 1,
+            "exponent": 3000006,
+            "expectedFullName": "Micromillion",
+            "expectedAbbreviation": "McU",
+            "expectedReadableText": "1 Micromillion",
+            "expectedAbbreviationText": "1 McU"
+        },
+        {
+            "id": "e3003003",
+            "mantissa": 1,
+            "exponent": 3003003,
+            "expectedFullName": "Micromillillion",
+            "expectedAbbreviation": "McMi",
+            "expectedReadableText": "1 Micromillillion",
+            "expectedAbbreviationText": "1 McMi"
+        },
+        {
+            "id": "e6000003",
+            "mantissa": 1,
+            "exponent": 6000003,
+            "expectedFullName": "Dumicrillion",
+            "expectedAbbreviation": "DMc",
+            "expectedReadableText": "1 Dumicrillion",
+            "expectedAbbreviationText": "1 DMc"
+        },
+        {
+            "id": "e3000000003",
+            "mantissa": 1,
+            "exponent": 3000000003,
+            "expectedFullName": "Nanillion",
+            "expectedAbbreviation": "Na",
+            "expectedReadableText": "1 Nanillion",
+            "expectedAbbreviationText": "1 Na"
+        },
+        {
+            "id": "e3000000000003",
+            "mantissa": 1,
+            "exponent": 3000000000003,
+            "expectedFullName": "Picillion",
+            "expectedAbbreviation": "Pi",
+            "expectedReadableText": "1 Picillion",
+            "expectedAbbreviationText": "1 Pi"
+        },
+        {
+            "id": "e3000000000000003",
+            "mantissa": 1,
+            "exponent": 3000000000000003,
+            "expectedFullName": "Femtillion",
+            "expectedAbbreviation": "Fm",
+            "expectedReadableText": "1 Femtillion",
+            "expectedAbbreviationText": "1 Fm"
+        },
+        {
+            "id": "e3000000003000006",
+            "mantissa": 1,
+            "exponent": 3000000003000006,
+            "expectedFullName": "Femtomicromillion",
+            "expectedAbbreviation": "FmMcU",
+            "expectedReadableText": "1 Femtomicromillion",
+            "expectedAbbreviationText": "1 FmMcU"
         }
     ],
     "boundaryWindows": [
@@ -89,6 +161,30 @@
             "startExponent": 29994,
             "endExponent": 30015,
             "step": 3
+        },
+        {
+            "id": "cross-3000003",
+            "startExponent": 2999997,
+            "endExponent": 3000009,
+            "step": 3
+        },
+        {
+            "id": "cross-3000000003",
+            "startExponent": 2999999997,
+            "endExponent": 3000000009,
+            "step": 3
+        },
+        {
+            "id": "cross-3000000000003",
+            "startExponent": 2999999999997,
+            "endExponent": 3000000000009,
+            "step": 3
+        },
+        {
+            "id": "cross-3000000000000003",
+            "startExponent": 2999999999999997,
+            "endExponent": 3000000000000009,
+            "step": 3
         }
     ],
     "sampleRanges": [
@@ -109,11 +205,35 @@
             "startExponent": 100000,
             "endExponent": 1000000,
             "step": 3000
+        },
+        {
+            "id": "cross-3000003",
+            "startExponent": 2999997,
+            "endExponent": 3000009,
+            "step": 3
+        },
+        {
+            "id": "cross-3000000003",
+            "startExponent": 2999999997,
+            "endExponent": 3000000009,
+            "step": 3
+        },
+        {
+            "id": "cross-3000000000003",
+            "startExponent": 2999999999997,
+            "endExponent": 3000000000009,
+            "step": 3
+        },
+        {
+            "id": "cross-3000000000000003",
+            "startExponent": 2999999999999997,
+            "endExponent": 3000000000000009,
+            "step": 3
         }
     ],
     "inputCases": [
         {
-            "id": "scientific-max-supported",
+            "id": "former-ceiling",
             "input": "1e2999999",
             "expectedOk": true,
             "expectedNormalized": "1e2999999",
@@ -123,9 +243,9 @@
         },
         {
             "id": "scientific-out-of-range",
-            "input": "1e3000000",
+            "input": "1e9007199254740993",
             "expectedOk": false,
-            "expectedError": "Maximum supported exponent is 2999999."
+            "expectedError": "Exponent must be a safe integer."
         },
         {
             "id": "scientific-unsafe-exponent",
@@ -138,14 +258,6 @@
             "input": "1e2.5",
             "expectedOk": false,
             "expectedError": "Unsupported format. Examples: 1e1920, 388Qn, 1Qa"
-        },
-        {
-            "id": "suffix-derived-out-of-range",
-            "label": "1 + 2999985 zeros + Qa",
-            "evaluationMode": "suffix-derived-exponent",
-            "derivedExponent": 3000000,
-            "expectedOk": false,
-            "expectedError": "Maximum supported exponent is 2999999."
         }
     ]
 }

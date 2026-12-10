@@ -24,6 +24,10 @@ test("reader submits notation and recovers after an invalid exponent", async ({ 
     await input.fill("1e2.5");
     await input.press("Enter");
     await expect(output).toContainText("Error: Unsupported format");
+    await input.fill("1e3000003");
+    await input.press("Enter");
+    await expect(output).toContainText("Readable: 1 Micrillion");
+    await expect(output).toContainText("Abbreviation: 1 Mc");
     await input.fill("999.9999K");
     await page.getByRole("button", { name: "Convert" }).click();
     await expect(output).toHaveText([

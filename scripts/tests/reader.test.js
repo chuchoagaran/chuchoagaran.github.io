@@ -36,8 +36,9 @@ for (const [input, exponent, readable, abbreviation] of [
 }
 
 test("reader checks the exponent of a multi-million-digit suffix input", () => {
-    assert.equal(convert("1" + "0".repeat(2999985) + "Qa").error,
-        "Maximum supported exponent is 2999999.");
+    const result = convert("1" + "0".repeat(2999985) + "Qa");
+    assert.equal(result.exponent, 3000000);
+    assert.equal(result.abbreviation, "1 NoNgNiMiNoNgNi");
 });
 
 test("a huge finite coefficient formats like its scientific equivalent", () => {
@@ -49,7 +50,7 @@ test("a huge finite coefficient formats like its scientific equivalent", () => {
 });
 
 for (const [input, message] of [
-    ["10e2999999", "Maximum supported exponent is 2999999."],
+    ["10e9007199254740991", "Exponent must be a safe integer."],
     ["1e9007199254740992", "Exponent must be a safe integer."],
     ["1e2.5", "Unsupported format. Examples: 1e1920, 388Qn, 1Qa"],
     ["  ", "Please enter a value."],
@@ -58,3 +59,9 @@ for (const [input, message] of [
         assert.equal(convert(input).error, message);
     });
 }
+
+test("maximum safe exponent preserves all six base-1000 chunks", () => {
+    const result = convert("1e9007199254740991");
+    assert.equal(result.exponent, Number.MAX_SAFE_INTEGER);
+    assert.equal(result.abbreviation, "10 TFmDPiNoNgTrNaUQgSiMcOgQiMiNoVtTr");
+});
