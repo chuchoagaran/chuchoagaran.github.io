@@ -29,7 +29,7 @@ test("reader submits notation and recovers after an invalid exponent", async ({ 
     for (const [notation, traditional, conway] of [
         ["1e60", "Novemdecillion", "Novendecillion"],
         ["1e51", "Sexdecillion", "Sedecillion"],
-        ["1e3000003", "Micrillion", "Millinillinillion"],
+        ["1e3000003", "Millinillinillion", "Millinillinillion"],
     ]) {
         await input.fill(notation);
         await input.press("Enter");

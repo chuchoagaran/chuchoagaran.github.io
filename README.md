@@ -19,7 +19,7 @@ This tool reads numbers so absurdly large they "make no fucking sense." If you'v
 
 ## Support
 - Enter scientific notation such as `1e1920` or a suffix such as `12K`. The maximum supported exponent is 9007199254740991.
-- The default **Traditional (original reader)** style displays `1e60` as `1 Novemdecillion`, `1e51` as `1 Sexdecillion`, and `1e3000003` as `1 Micrillion`. Select **Conway–Wechsler** to see its spellings for the same value. Both styles use the same [abbreviation rules](documents/canonical_naming_rules.md).
+- Full names follow **Conway–Wechsler** (no Bowers names), defaulting to standard English dictionary spellings for `1e51` (`1 Sexdecillion`) and `1e60` (`1 Novemdecillion`) while offering strict Conway–Wechsler (`Sedecillion` / `Novendecillion`) in the reader selector. Both modes share the same EternityNum [abbreviation rules](documents/canonical_naming_rules.md).
 - The reader reports the base-10 exponent before display rounding. For example, `999.9999K` has exponent 5 and rounds to `1 Million`. Zero uses exponent 0 for display.
 
 ## Tests
