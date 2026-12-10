@@ -1,6 +1,5 @@
 class InfiniteNumberFormatter {
-    constructor(namingStyle = "traditional") {
-        this.namingStyle = namingStyle;
+    constructor() {
         // Base numbers (Index 1 = 10^3, Index 2 = 10^6)
         this.basics = [
             "", "Thousand", "Million", "Billion", "Trillion", "Quadrillion",
@@ -150,14 +149,12 @@ class InfiniteNumberFormatter {
         return "";
     }
 
-    // Builds the lowercase Conway–Wechsler stem ending in "illi" for a 0..999 chunk.
-    // Default ("traditional") uses English dictionary Sexdecillion (16) and Novemdecillion (19).
+    // Builds the lowercase Conway–Wechsler stem ending in "illi" for a 0..999 chunk,
+    // using standard English dictionary Sexdecillion (16) and Novemdecillion (19).
     getConwayChunkStem(chunk) {
         if (chunk < 10) return this.conwayShortStems[chunk];
-        if (this.namingStyle !== "conway") {
-            if (chunk === 16) return "sexdecilli";
-            if (chunk === 19) return "novemdecilli";
-        }
+        if (chunk === 16) return "sexdecilli";
+        if (chunk === 19) return "novemdecilli";
 
         const u = chunk % 10;
         const t = Math.floor(chunk / 10) % 10;
@@ -342,18 +339,10 @@ function setupMiniReader() {
         ].join("\n");
     };
 
-    const style = document.getElementById("naming-style");
-    const conway = new InfiniteNumberFormatter("conway");
-    function convert() {
-        const reader = style.value === "conway" ? conway : formatter;
-        renderResult(reader.convertInput(input.value));
-    }
-    style.addEventListener("change", () => {
-        if (input.value.trim()) convert();
-    });
     form.addEventListener("submit", (event) => {
         event.preventDefault();
-        convert();
+        const value = input.value.trim();
+        renderResult(formatter.convertInput(value));
     });
 }
 

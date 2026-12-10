@@ -2,19 +2,7 @@
 
 The reader and game share a short-scale formatter. For a normalized decimal exponent of at least 3, the name index is `floor(exponent / 3) - 1`. The reader accepts integer exponents up to `9,007,199,254,740,991`, JavaScript’s largest safe integer. It checks both the input exponent and the exponent after scaling the coefficient.
 
-Full readable names follow the **Conway–Wechsler** system everywhere (no Bowers coinages such as `Centretillion`, `Micrillion`, or `Femtillion`). By default, the reader uses standard English dictionary spellings for `16` (`Sexdecillion`) and `19` (`Novemdecillion`); selecting strict Conway–Wechsler switches those to `Sedecillion` and `Novendecillion`. Abbreviations follow the project’s **EternityNum** (`scripts/references/ETERNITYNUM.LUA`) short-suffix and multi-tier token tables, with uppercase `K` and a fix for Lua’s single-unit low-chunk collision.
-
-## Default names
-
-The reader and clicker default to Conway–Wechsler with English dictionary `Sexdecillion` and `Novemdecillion`. The reader’s **Number names** selector can switch to strict textbook Conway–Wechsler (`Sedecillion` and `Novendecillion`). The exponent, display precision, and abbreviation are shared.
-
-| Input | Default (dictionary Conway–Wechsler) | Strict Conway–Wechsler |
-|---|---|---|
-| `1e51` | Sexdecillion | Sedecillion |
-| `1e60` | Novemdecillion | Novendecillion |
-| `1e312` | Trescentillion | Trescentillion |
-| `1e3003` | Millinillion | Millinillion |
-| `1e3000003` | Millinillinillion | Millinillinillion |
+Full readable names use one uniform **Conway–Wechsler** system everywhere (no Bowers coinages such as `Centretillion`, `Micrillion`, or `Femtillion`, and no dual-mode toggle). For dictionary decillions, it uses standard English **`Sexdecillion`** (`1e51`) and **`Novemdecillion`** (`1e60`) rather than strict Conway–Wechsler `Sedecillion`/`Novendecillion`. Abbreviations follow the project’s **EternityNum** (`scripts/references/ETERNITYNUM.LUA`) short-suffix and multi-tier token tables, with uppercase `K` and a fix for Lua’s single-unit low-chunk collision.
 
 ## Display Categories Under 10^3
 
@@ -23,7 +11,7 @@ The reader and clicker default to Conway–Wechsler with English dictionary `Sex
 
 ## Canonical Full-Name Algorithm (Conway–Wechsler)
 
-The following rules apply when Conway–Wechsler is selected.
+The canonical full-name behavior matches `getFullNameFromExponent(exponent)` exactly.
 
 1. If `exponent < 3`, return `Under a Thousand`.
 2. Compute `suffixIndex = floor(exponent / 3) - 1`.
@@ -45,10 +33,13 @@ The following rules apply when Conway–Wechsler is selected.
      - `units`: `un`, `duo`, `tre`, `quattuor`, `quin`, `se`, `septe`, `octo`, `nove`
      - `tens` (with preceding-unit flags): `deci` (`N`), `viginti` (`MS`), `triginta` (`NS`), `quadraginta` (`NS`), `quinquaginta` (`NS`), `sexaginta` (`N`), `septuaginta` (`N`), `octoginta` (`MX`), `nonaginta` (none)
      - `hundreds` (with preceding-unit flags): `centi` (`NX`), `ducenti` (`N`), `trecenti` (`NS`), `quadringenti` (`NS`), `quingenti` (`NS`), `sescenti` (`N`), `septingenti` (`N`), `octingenti` (`MX`), `nongenti` (none)
+   - Dictionary decillion overrides (for uniform standard English spellings):
+     - `16` -> `sexdecilli` (`Sexdecillion`)
+     - `19` -> `novemdecilli` (`Novemdecillion`)
    - Liaison rules apply between `units[u]` and the immediately following root (`tens[t]` if `t > 0`, else `hundreds[h]`):
      - `tre` (`u = 3`) adds `s` before `S` or `X` (e.g., `tresvigintillion`, `trescentillion`, `tresoctogintillion`)
-     - `se` (`u = 6`) adds `s` before `S` and `x` before `X` (e.g., `sesvigintillion`, `sexcentillion`, `sexoctogintillion`, while `deci` has only `N` -> `sedecillion`)
-     - `septe` (`u = 7`) and `nove` (`u = 9`) add `m` before `M` and `n` before `N` (e.g., `septemvigintillion`, `novendecillion`, `septenonagintillion`)
+     - `se` (`u = 6`) adds `s` before `S` and `x` before `X` (e.g., `sesvigintillion`, `sexcentillion`, `sexoctogintillion`)
+     - `septe` (`u = 7`) and `nove` (`u = 9`) add `m` before `M` and `n` before `N` (e.g., `septemvigintillion`, `septendecillion`, `septenonagintillion`)
 6. Concatenate all chunk stems from highest to lowest, append `on`, and capitalize the first letter.
 
 Because every `0..999` stem is distinct and contains `illi` only at the end, every short-scale group has a mathematically unique Conway–Wechsler full name.
@@ -58,8 +49,8 @@ Because every `0..999` stem is distinct and contains `illi` only at the end, eve
 - `10^3` -> `Thousand`
 - `10^6` -> `Million`
 - `10^33` -> `Decillion`
-- `10^51` -> `Sedecillion`
-- `10^60` -> `Novendecillion`
+- `10^51` -> `Sexdecillion`
+- `10^60` -> `Novemdecillion`
 - `10^72` -> `Tresvigintillion`
 - `10^312` -> `Trescentillion`
 - `10^903` -> `Trecentillion`
@@ -94,24 +85,24 @@ The canonical abbreviation behavior matches `getLuaStyleAbbreviationSuffix(expon
 
 ## Name-to-Abbreviation Parity Rules
 
-Every documented example resolves to one default Traditional full name, one optional Conway–Wechsler full name, and one shared EternityNum-style abbreviation:
+Every documented example resolves to one canonical full name and one canonical EternityNum-style abbreviation:
 
-| Exponent | Default (dictionary Conway–Wechsler) | Strict Conway–Wechsler | Abbreviation (EternityNum) |
-|----------|--------------------------------------|------------------------|----------------------------|
-| `10^3` | `Thousand` | `Thousand` | `K` |
-| `10^6` | `Million` | `Million` | `M` |
-| `10^33` | `Decillion` | `Decillion` | `De` |
-| `10^51` | `Sexdecillion` | `Sedecillion` | `SxDe` |
-| `10^60` | `Novemdecillion` | `Novendecillion` | `NoDe` |
-| `10^72` | `Tresvigintillion` | `Tresvigintillion` | `TVt` |
-| `10^312` | `Trescentillion` | `Trescentillion` | `TCe` |
-| `10^903` | `Trecentillion` | `Trecentillion` | `Tr` |
-| `10^3003` | `Millinillion` | `Millinillion` | `Mi` |
-| `10^3006` | `Millimillion` | `Millimillion` | `MiU` |
-| `10^6003` | `Billinillion` | `Billinillion` | `DMi` |
-| `10^3000003` | `Millinillinillion` | `Millinillinillion` | `Mc` |
-| `10^3000012` | `Millinillitrillion` | `Millinillitrillion` | `McT` |
-| `10^3003003` | `Millimillinillion` | `Millimillinillion` | `McMi` |
-| `10^3000000003` | `Millinillinillinillion` | `Millinillinillinillion` | `Na` |
-| `10^3000000000003` | `Millinillinillinillinillion` | `Millinillinillinillinillion` | `Pi` |
-| `10^3000000000000003` | `Millinillinillinillinillinillion` | `Millinillinillinillinillinillion` | `Fm` |
+| Exponent | Full name | Abbreviation (EternityNum) |
+|----------|-----------|----------------------------|
+| `10^3` | `Thousand` | `K` |
+| `10^6` | `Million` | `M` |
+| `10^33` | `Decillion` | `De` |
+| `10^51` | `Sexdecillion` | `SxDe` |
+| `10^60` | `Novemdecillion` | `NoDe` |
+| `10^72` | `Tresvigintillion` | `TVt` |
+| `10^312` | `Trescentillion` | `TCe` |
+| `10^903` | `Trecentillion` | `Tr` |
+| `10^3003` | `Millinillion` | `Mi` |
+| `10^3006` | `Millimillion` | `MiU` |
+| `10^6003` | `Billinillion` | `DMi` |
+| `10^3000003` | `Millinillinillion` | `Mc` |
+| `10^3000012` | `Millinillitrillion` | `McT` |
+| `10^3003003` | `Millimillinillion` | `McMi` |
+| `10^3000000003` | `Millinillinillinillion` | `Na` |
+| `10^3000000000003` | `Millinillinillinillinillion` | `Pi` |
+| `10^3000000000000003` | `Millinillinillinillinillinillion` | `Fm` |

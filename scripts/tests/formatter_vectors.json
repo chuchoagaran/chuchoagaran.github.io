@@ -8,8 +8,7 @@
             "expectedFullName": "Thousand",
             "expectedAbbreviation": "K",
             "expectedReadableText": "1 Thousand",
-            "expectedAbbreviationText": "1 K",
-            "expectedConwayName": "Thousand"
+            "expectedAbbreviationText": "1 K"
         },
         {
             "id": "e6",
@@ -18,8 +17,7 @@
             "expectedFullName": "Million",
             "expectedAbbreviation": "M",
             "expectedReadableText": "1 Million",
-            "expectedAbbreviationText": "1 M",
-            "expectedConwayName": "Million"
+            "expectedAbbreviationText": "1 M"
         },
         {
             "id": "e33",
@@ -28,8 +26,7 @@
             "expectedFullName": "Decillion",
             "expectedAbbreviation": "De",
             "expectedReadableText": "1 Decillion",
-            "expectedAbbreviationText": "1 De",
-            "expectedConwayName": "Decillion"
+            "expectedAbbreviationText": "1 De"
         },
         {
             "id": "e51",
@@ -38,8 +35,7 @@
             "expectedFullName": "Sexdecillion",
             "expectedAbbreviation": "SxDe",
             "expectedReadableText": "1 Sexdecillion",
-            "expectedAbbreviationText": "1 SxDe",
-            "expectedConwayName": "Sedecillion"
+            "expectedAbbreviationText": "1 SxDe"
         },
         {
             "id": "e60",
@@ -48,8 +44,7 @@
             "expectedFullName": "Novemdecillion",
             "expectedAbbreviation": "NoDe",
             "expectedReadableText": "1 Novemdecillion",
-            "expectedAbbreviationText": "1 NoDe",
-            "expectedConwayName": "Novendecillion"
+            "expectedAbbreviationText": "1 NoDe"
         },
         {
             "id": "e72",
@@ -58,8 +53,7 @@
             "expectedFullName": "Tresvigintillion",
             "expectedAbbreviation": "TVt",
             "expectedReadableText": "1 Tresvigintillion",
-            "expectedAbbreviationText": "1 TVt",
-            "expectedConwayName": "Tresvigintillion"
+            "expectedAbbreviationText": "1 TVt"
         },
         {
             "id": "e261",
@@ -68,8 +62,7 @@
             "expectedFullName": "Sexoctogintillion",
             "expectedAbbreviation": "SxOg",
             "expectedReadableText": "1 Sexoctogintillion",
-            "expectedAbbreviationText": "1 SxOg",
-            "expectedConwayName": "Sexoctogintillion"
+            "expectedAbbreviationText": "1 SxOg"
         },
         {
             "id": "e312",
@@ -78,8 +71,7 @@
             "expectedFullName": "Trescentillion",
             "expectedAbbreviation": "TCe",
             "expectedReadableText": "1 Trescentillion",
-            "expectedAbbreviationText": "1 TCe",
-            "expectedConwayName": "Trescentillion"
+            "expectedAbbreviationText": "1 TCe"
         },
         {
             "id": "e321",
@@ -88,8 +80,7 @@
             "expectedFullName": "Sexcentillion",
             "expectedAbbreviation": "SxCe",
             "expectedReadableText": "1 Sexcentillion",
-            "expectedAbbreviationText": "1 SxCe",
-            "expectedConwayName": "Sexcentillion"
+            "expectedAbbreviationText": "1 SxCe"
         },
         {
             "id": "e903",
@@ -98,8 +89,7 @@
             "expectedFullName": "Trecentillion",
             "expectedAbbreviation": "Tr",
             "expectedReadableText": "1 Trecentillion",
-            "expectedAbbreviationText": "1 Tr",
-            "expectedConwayName": "Trecentillion"
+            "expectedAbbreviationText": "1 Tr"
         },
         {
             "id": "e1803",
@@ -108,8 +98,7 @@
             "expectedFullName": "Sescentillion",
             "expectedAbbreviation": "Se",
             "expectedReadableText": "1 Sescentillion",
-            "expectedAbbreviationText": "1 Se",
-            "expectedConwayName": "Sescentillion"
+            "expectedAbbreviationText": "1 Se"
         },
         {
             "id": "e3003",
@@ -118,8 +107,7 @@
             "expectedFullName": "Millinillion",
             "expectedAbbreviation": "Mi",
             "expectedReadableText": "1 Millinillion",
-            "expectedAbbreviationText": "1 Mi",
-            "expectedConwayName": "Millinillion"
+            "expectedAbbreviationText": "1 Mi"
         },
         {
             "id": "e3006",
@@ -128,8 +116,7 @@
             "expectedFullName": "Millimillion",
             "expectedAbbreviation": "MiU",
             "expectedReadableText": "1 Millimillion",
-            "expectedAbbreviationText": "1 MiU",
-            "expectedConwayName": "Millimillion"
+            "expectedAbbreviationText": "1 MiU"
         },
         {
             "id": "e6003",
@@ -138,8 +125,7 @@
             "expectedFullName": "Billinillion",
             "expectedAbbreviation": "DMi",
             "expectedReadableText": "1 Billinillion",
-            "expectedAbbreviationText": "1 DMi",
-            "expectedConwayName": "Billinillion"
+            "expectedAbbreviationText": "1 DMi"
         },
         {
             "id": "e30003",
@@ -148,8 +134,7 @@
             "expectedFullName": "Decillinillion",
             "expectedAbbreviation": "DeMi",
             "expectedReadableText": "1 Decillinillion",
-            "expectedAbbreviationText": "1 DeMi",
-            "expectedConwayName": "Decillinillion"
+            "expectedAbbreviationText": "1 DeMi"
         },
         {
             "id": "normalization-e3005",
@@ -158,8 +143,7 @@
             "expectedFullName": "Millinillion",
             "expectedAbbreviation": "Mi",
             "expectedReadableText": "100 Millinillion",
-            "expectedAbbreviationText": "100 Mi",
-            "expectedConwayName": "Millinillion"
+            "expectedAbbreviationText": "100 Mi"
         },
         {
             "id": "e3000003",
@@ -168,8 +152,7 @@
             "expectedFullName": "Millinillinillion",
             "expectedAbbreviation": "Mc",
             "expectedReadableText": "1 Millinillinillion",
-            "expectedAbbreviationText": "1 Mc",
-            "expectedConwayName": "Millinillinillion"
+            "expectedAbbreviationText": "1 Mc"
         },
         {
             "id": "e3000006",
@@ -178,8 +161,7 @@
             "expectedFullName": "Millinillimillion",
             "expectedAbbreviation": "McU",
             "expectedReadableText": "1 Millinillimillion",
-            "expectedAbbreviationText": "1 McU",
-            "expectedConwayName": "Millinillimillion"
+            "expectedAbbreviationText": "1 McU"
         },
         {
             "id": "e3000012",
@@ -188,8 +170,7 @@
             "expectedFullName": "Millinillitrillion",
             "expectedAbbreviation": "McT",
             "expectedReadableText": "1 Millinillitrillion",
-            "expectedAbbreviationText": "1 McT",
-            "expectedConwayName": "Millinillitrillion"
+            "expectedAbbreviationText": "1 McT"
         },
         {
             "id": "e3003003",
@@ -198,8 +179,7 @@
             "expectedFullName": "Millimillinillion",
             "expectedAbbreviation": "McMi",
             "expectedReadableText": "1 Millimillinillion",
-            "expectedAbbreviationText": "1 McMi",
-            "expectedConwayName": "Millimillinillion"
+            "expectedAbbreviationText": "1 McMi"
         },
         {
             "id": "e6000003",
@@ -208,8 +188,7 @@
             "expectedFullName": "Billinillinillion",
             "expectedAbbreviation": "DMc",
             "expectedReadableText": "1 Billinillinillion",
-            "expectedAbbreviationText": "1 DMc",
-            "expectedConwayName": "Billinillinillion"
+            "expectedAbbreviationText": "1 DMc"
         },
         {
             "id": "e3000000003",
@@ -218,8 +197,7 @@
             "expectedFullName": "Millinillinillinillion",
             "expectedAbbreviation": "Na",
             "expectedReadableText": "1 Millinillinillinillion",
-            "expectedAbbreviationText": "1 Na",
-            "expectedConwayName": "Millinillinillinillion"
+            "expectedAbbreviationText": "1 Na"
         },
         {
             "id": "e3000000000003",
@@ -228,8 +206,7 @@
             "expectedFullName": "Millinillinillinillinillion",
             "expectedAbbreviation": "Pi",
             "expectedReadableText": "1 Millinillinillinillinillion",
-            "expectedAbbreviationText": "1 Pi",
-            "expectedConwayName": "Millinillinillinillinillion"
+            "expectedAbbreviationText": "1 Pi"
         },
         {
             "id": "e3000000000000003",
@@ -238,8 +215,7 @@
             "expectedFullName": "Millinillinillinillinillinillion",
             "expectedAbbreviation": "Fm",
             "expectedReadableText": "1 Millinillinillinillinillinillion",
-            "expectedAbbreviationText": "1 Fm",
-            "expectedConwayName": "Millinillinillinillinillinillion"
+            "expectedAbbreviationText": "1 Fm"
         },
         {
             "id": "e3000000003000006",
@@ -248,8 +224,7 @@
             "expectedFullName": "Millinillinillimillinillimillion",
             "expectedAbbreviation": "FmMcU",
             "expectedReadableText": "1 Millinillinillimillinillimillion",
-            "expectedAbbreviationText": "1 FmMcU",
-            "expectedConwayName": "Millinillinillimillinillimillion"
+            "expectedAbbreviationText": "1 FmMcU"
         },
         {
             "id": "e3312",
@@ -258,8 +233,7 @@
             "expectedFullName": "Millitrescentillion",
             "expectedAbbreviation": "MiTCe",
             "expectedReadableText": "1 Millitrescentillion",
-            "expectedAbbreviationText": "1 MiTCe",
-            "expectedConwayName": "Millitrescentillion"
+            "expectedAbbreviationText": "1 MiTCe"
         },
         {
             "id": "e3903",
@@ -268,8 +242,7 @@
             "expectedFullName": "Millitrecentillion",
             "expectedAbbreviation": "MiTr",
             "expectedReadableText": "1 Millitrecentillion",
-            "expectedAbbreviationText": "1 MiTr",
-            "expectedConwayName": "Millitrecentillion"
+            "expectedAbbreviationText": "1 MiTr"
         },
         {
             "id": "e3000312",
@@ -278,8 +251,7 @@
             "expectedFullName": "Millinillitrescentillion",
             "expectedAbbreviation": "McTCe",
             "expectedReadableText": "1 Millinillitrescentillion",
-            "expectedAbbreviationText": "1 McTCe",
-            "expectedConwayName": "Millinillitrescentillion"
+            "expectedAbbreviationText": "1 McTCe"
         },
         {
             "id": "e306003",
@@ -288,8 +260,7 @@
             "expectedFullName": "Duocentillinillion",
             "expectedAbbreviation": "DCeMi",
             "expectedReadableText": "1 Duocentillinillion",
-            "expectedAbbreviationText": "1 DCeMi",
-            "expectedConwayName": "Duocentillinillion"
+            "expectedAbbreviationText": "1 DCeMi"
         },
         {
             "id": "e600003",
@@ -298,8 +269,7 @@
             "expectedFullName": "Ducentillinillion",
             "expectedAbbreviation": "DuMi",
             "expectedReadableText": "1 Ducentillinillion",
-            "expectedAbbreviationText": "1 DuMi",
-            "expectedConwayName": "Ducentillinillion"
+            "expectedAbbreviationText": "1 DuMi"
         }
     ],
     "boundaryWindows": [

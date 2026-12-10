@@ -24,30 +24,17 @@ test("reader submits notation and recovers after an invalid exponent", async ({ 
     await input.fill("1e2.5");
     await input.press("Enter");
     await expect(output).toContainText("Error: Unsupported format");
-    const style = page.getByLabel("Number names");
-    await expect(style).toHaveValue("traditional");
-    for (const [notation, traditional, conway] of [
-        ["1e60", "Novemdecillion", "Novendecillion"],
-        ["1e51", "Sexdecillion", "Sedecillion"],
-        ["1e3000003", "Millinillinillion", "Millinillinillion"],
+    for (const [notation, readable, abbrev] of [
+        ["1e51", "1 Sexdecillion", "1 SxDe"],
+        ["1e60", "1 Novemdecillion", "1 NoDe"],
+        ["1e3000003", "1 Millinillinillion", "1 Mc"],
+        ["1e3000012", "1 Millinillitrillion", "1 McT"],
     ]) {
         await input.fill(notation);
         await input.press("Enter");
-        await expect(output).toContainText("Readable: 1 " + traditional);
-        await style.selectOption("conway");
-        await expect(output).toContainText("Readable: 1 " + conway);
-        await style.selectOption("traditional");
-        await expect(output).toContainText("Readable: 1 " + traditional);
+        await expect(output).toContainText("Readable: " + readable);
+        await expect(output).toContainText("Abbreviation: " + abbrev);
     }
-    await style.selectOption("conway");
-    await input.fill("1e3000003");
-    await input.press("Enter");
-    await expect(output).toContainText("Readable: 1 Millinillinillion");
-    await expect(output).toContainText("Abbreviation: 1 Mc");
-    await input.fill("1e3000012");
-    await input.press("Enter");
-    await expect(output).toContainText("Readable: 1 Millinillitrillion");
-    await expect(output).toContainText("Abbreviation: 1 McT");
     await input.fill("999.9999K");
     await page.getByRole("button", { name: "Convert" }).click();
     await expect(output).toHaveText([

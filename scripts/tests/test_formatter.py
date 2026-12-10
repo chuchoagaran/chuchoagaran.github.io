@@ -67,14 +67,13 @@ def get_conway_liaison(unit_digit: int, next_flags: str) -> str:
     return ""
 
 
-def get_conway_chunk_stem(chunk: int, strict_conway: bool = False) -> str:
+def get_conway_chunk_stem(chunk: int) -> str:
     if chunk < 10:
         return CONWAY_SHORT_STEMS[chunk]
-    if not strict_conway:
-        if chunk == 16:
-            return "sexdecilli"
-        if chunk == 19:
-            return "novemdecilli"
+    if chunk == 16:
+        return "sexdecilli"
+    if chunk == 19:
+        return "novemdecilli"
 
     units = chunk % 10
     tens = (chunk // 10) % 10
@@ -90,16 +89,16 @@ def get_conway_chunk_stem(chunk: int, strict_conway: bool = False) -> str:
     return stem + "illi"
 
 
-def get_tier1_name(index: int, strict_conway: bool = False) -> str:
+def get_tier1_name(index: int) -> str:
     if index <= 0:
         return ""
     if index == 1:
         return "Thousand"
-    stem = get_conway_chunk_stem(index - 1, strict_conway=strict_conway)
+    stem = get_conway_chunk_stem(index - 1)
     return stem[:1].upper() + stem[1:] + "on"
 
 
-def get_full_name_from_exponent(exponent: int, strict_conway: bool = False) -> str:
+def get_full_name_from_exponent(exponent: int) -> str:
     if exponent < 3:
         return "Under a Thousand"
 
@@ -115,7 +114,7 @@ def get_full_name_from_exponent(exponent: int, strict_conway: bool = False) -> s
         remaining, chunk = divmod(remaining, 1000)
         chunks.append(chunk)
 
-    name = "".join(get_conway_chunk_stem(chunk, strict_conway=strict_conway) for chunk in reversed(chunks))
+    name = "".join(get_conway_chunk_stem(chunk) for chunk in reversed(chunks))
     return name[:1].upper() + name[1:] + "on"
 
 

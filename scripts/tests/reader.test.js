@@ -98,12 +98,3 @@ for (const [label, coins, baseCost, ratio, expected] of [
         assert.equal(count, expected);
     });
 }
-
-test("optional Conway names match the published reader fixtures", () => {
-    const conway = vm.runInContext('new InfiniteNumberFormatter("conway")', context);
-    const { cases } = require("./formatter_vectors.json");
-    for (const row of cases) {
-        assert.equal(conway.getFullNameFromExponent(row.exponent), row.expectedConwayName);
-        assert.equal(conway.getAbbreviationFromExponent(row.exponent), row.expectedAbbreviation);
-    }
-});
