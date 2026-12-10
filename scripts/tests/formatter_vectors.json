@@ -32,18 +32,18 @@
             "id": "e51",
             "mantissa": 1,
             "exponent": 51,
-            "expectedFullName": "Sedecillion",
+            "expectedFullName": "Sexdecillion",
             "expectedAbbreviation": "SxDe",
-            "expectedReadableText": "1 Sedecillion",
+            "expectedReadableText": "1 Sexdecillion",
             "expectedAbbreviationText": "1 SxDe"
         },
         {
             "id": "e60",
             "mantissa": 1,
             "exponent": 60,
-            "expectedFullName": "Novendecillion",
+            "expectedFullName": "Novemdecillion",
             "expectedAbbreviation": "NoDe",
-            "expectedReadableText": "1 Novendecillion",
+            "expectedReadableText": "1 Novemdecillion",
             "expectedAbbreviationText": "1 NoDe"
         },
         {
@@ -104,9 +104,9 @@
             "id": "e3003",
             "mantissa": 1,
             "exponent": 3003,
-            "expectedFullName": "Millinillion",
+            "expectedFullName": "Millillion",
             "expectedAbbreviation": "Mi",
-            "expectedReadableText": "1 Millinillion",
+            "expectedReadableText": "1 Millillion",
             "expectedAbbreviationText": "1 Mi"
         },
         {
@@ -122,108 +122,108 @@
             "id": "e6003",
             "mantissa": 1,
             "exponent": 6003,
-            "expectedFullName": "Billinillion",
+            "expectedFullName": "Dumillillion",
             "expectedAbbreviation": "DMi",
-            "expectedReadableText": "1 Billinillion",
+            "expectedReadableText": "1 Dumillillion",
             "expectedAbbreviationText": "1 DMi"
         },
         {
             "id": "e30003",
             "mantissa": 1,
             "exponent": 30003,
-            "expectedFullName": "Decillinillion",
+            "expectedFullName": "Decimillillion",
             "expectedAbbreviation": "DeMi",
-            "expectedReadableText": "1 Decillinillion",
+            "expectedReadableText": "1 Decimillillion",
             "expectedAbbreviationText": "1 DeMi"
         },
         {
             "id": "normalization-e3005",
             "mantissa": 1,
             "exponent": 3005,
-            "expectedFullName": "Millinillion",
+            "expectedFullName": "Millillion",
             "expectedAbbreviation": "Mi",
-            "expectedReadableText": "100 Millinillion",
+            "expectedReadableText": "100 Millillion",
             "expectedAbbreviationText": "100 Mi"
         },
         {
             "id": "e3000003",
             "mantissa": 1,
             "exponent": 3000003,
-            "expectedFullName": "Millinillinillion",
+            "expectedFullName": "Micrillion",
             "expectedAbbreviation": "Mc",
-            "expectedReadableText": "1 Millinillinillion",
+            "expectedReadableText": "1 Micrillion",
             "expectedAbbreviationText": "1 Mc"
         },
         {
             "id": "e3000006",
             "mantissa": 1,
             "exponent": 3000006,
-            "expectedFullName": "Millinillimillion",
+            "expectedFullName": "Micromillion",
             "expectedAbbreviation": "McU",
-            "expectedReadableText": "1 Millinillimillion",
+            "expectedReadableText": "1 Micromillion",
             "expectedAbbreviationText": "1 McU"
         },
         {
             "id": "e3000012",
             "mantissa": 1,
             "exponent": 3000012,
-            "expectedFullName": "Millinillitrillion",
+            "expectedFullName": "Microtrillion",
             "expectedAbbreviation": "McT",
-            "expectedReadableText": "1 Millinillitrillion",
+            "expectedReadableText": "1 Microtrillion",
             "expectedAbbreviationText": "1 McT"
         },
         {
             "id": "e3003003",
             "mantissa": 1,
             "exponent": 3003003,
-            "expectedFullName": "Millimillinillion",
+            "expectedFullName": "Micromillillion",
             "expectedAbbreviation": "McMi",
-            "expectedReadableText": "1 Millimillinillion",
+            "expectedReadableText": "1 Micromillillion",
             "expectedAbbreviationText": "1 McMi"
         },
         {
             "id": "e6000003",
             "mantissa": 1,
             "exponent": 6000003,
-            "expectedFullName": "Billinillinillion",
+            "expectedFullName": "Dumicrillion",
             "expectedAbbreviation": "DMc",
-            "expectedReadableText": "1 Billinillinillion",
+            "expectedReadableText": "1 Dumicrillion",
             "expectedAbbreviationText": "1 DMc"
         },
         {
             "id": "e3000000003",
             "mantissa": 1,
             "exponent": 3000000003,
-            "expectedFullName": "Millinillinillinillion",
+            "expectedFullName": "Nanillion",
             "expectedAbbreviation": "Na",
-            "expectedReadableText": "1 Millinillinillinillion",
+            "expectedReadableText": "1 Nanillion",
             "expectedAbbreviationText": "1 Na"
         },
         {
             "id": "e3000000000003",
             "mantissa": 1,
             "exponent": 3000000000003,
-            "expectedFullName": "Millinillinillinillinillion",
+            "expectedFullName": "Picillion",
             "expectedAbbreviation": "Pi",
-            "expectedReadableText": "1 Millinillinillinillinillion",
+            "expectedReadableText": "1 Picillion",
             "expectedAbbreviationText": "1 Pi"
         },
         {
             "id": "e3000000000000003",
             "mantissa": 1,
             "exponent": 3000000000000003,
-            "expectedFullName": "Millinillinillinillinillinillion",
+            "expectedFullName": "Femtillion",
             "expectedAbbreviation": "Fm",
-            "expectedReadableText": "1 Millinillinillinillinillinillion",
+            "expectedReadableText": "1 Femtillion",
             "expectedAbbreviationText": "1 Fm"
         },
         {
             "id": "e3000000003000006",
             "mantissa": 1,
             "exponent": 3000000003000006,
-            "expectedFullName": "Millinillinillimillinillimillion",
+            "expectedFullName": "Femtomicromillion",
             "expectedAbbreviation": "FmMcU",
-            "expectedReadableText": "1 Millinillinillimillinillimillion",
+            "expectedReadableText": "1 Femtomicromillion",
             "expectedAbbreviationText": "1 FmMcU"
         },
         {
@@ -248,27 +248,27 @@
             "id": "e3000312",
             "mantissa": 1,
             "exponent": 3000312,
-            "expectedFullName": "Millinillitrescentillion",
+            "expectedFullName": "Microtrescentillion",
             "expectedAbbreviation": "McTCe",
-            "expectedReadableText": "1 Millinillitrescentillion",
+            "expectedReadableText": "1 Microtrescentillion",
             "expectedAbbreviationText": "1 McTCe"
         },
         {
             "id": "e306003",
             "mantissa": 1,
             "exponent": 306003,
-            "expectedFullName": "Duocentillinillion",
+            "expectedFullName": "Duocentimillillion",
             "expectedAbbreviation": "DCeMi",
-            "expectedReadableText": "1 Duocentillinillion",
+            "expectedReadableText": "1 Duocentimillillion",
             "expectedAbbreviationText": "1 DCeMi"
         },
         {
             "id": "e600003",
             "mantissa": 1,
             "exponent": 600003,
-            "expectedFullName": "Ducentillinillion",
+            "expectedFullName": "Ducentimillillion",
             "expectedAbbreviation": "DuMi",
-            "expectedReadableText": "1 Ducentillinillion",
+            "expectedReadableText": "1 Ducentimillillion",
             "expectedAbbreviationText": "1 DuMi"
         }
     ],
@@ -373,7 +373,7 @@
             "expectedOk": true,
             "expectedNormalized": "1e2999999",
             "expectedExponent": 2999999,
-            "expectedFullText": "100 Novenonagintanongentillioctononagintanongentillion",
+            "expectedFullText": "100 Novenonagintanongentimillioctononagintanongentillion",
             "expectedAbbreviation": "100 NoNgNiMiOcNgNi"
         },
         {

@@ -11,21 +11,16 @@ class InfiniteNumberFormatter {
         this.secondOnes = ["", "De", "Vt", "Tg", "qg", "Qg", "sg", "Sg", "Og", "Ng"];
         this.thirdOnes = ["", "Ce", "Du", "Tr", "Qa", "Qi", "Se", "Si", "Ot", "Ni"];
 
-        // Conway–Wechsler standard stems for chunks 0..9
-        this.conwayShortStems = [
-            "nilli", "milli", "billi", "trilli", "quadrilli",
-            "quintilli", "sextilli", "septilli", "octilli", "nonilli"
-        ];
-
-        // Conway–Wechsler Latin roots and liaison flags for chunks 10..999
-        // (Wikipedia / Miakinen standard with "quin" for 5)
+        // Latin roots and liaison flags for Tier 1 (10..999) and upper-tier multipliers
         this.conwayUnits = ["", "un", "duo", "tre", "quattuor", "quin", "se", "septe", "octo", "nove"];
         this.conwayTens = ["", "deci", "viginti", "triginta", "quadraginta", "quinquaginta", "sexaginta", "septuaginta", "octoginta", "nonaginta"];
         this.conwayTensFlags = ["", "N", "MS", "NS", "NS", "NS", "N", "N", "MX", ""];
         this.conwayHundreds = ["", "centi", "ducenti", "trecenti", "quadringenti", "quingenti", "sescenti", "septingenti", "octingenti", "nongenti"];
         this.conwayHundredsFlags = ["", "NX", "N", "NS", "NS", "NS", "N", "N", "MX", ""];
 
-        // Tier 2+: prefixes from ETERNITYNUM.LUA MultOnes table
+        // Tier 2+: Bowers/Munafo/EternityNum positional prefixes & short tokens
+        this.milliOnes = ["", "un", "du", "tri", "quadri", "quin", "sex", "septi", "octi", "noni"];
+        this.tierPrefixes = ["", "milli", "micro", "nano", "pico", "femto"];
         this.tier2 = [
             "", "Mi", "Mc", "Na", "Pi", "Fm", "At", "Zp", "Yc", "Xo", "Ve", "Me",
             "Due", "Tre", "Te", "Pt", "He", "Hp", "Oct", "En", "Ic", "Mei",
@@ -149,44 +144,55 @@ class InfiniteNumberFormatter {
         return "";
     }
 
-    // Builds the lowercase Conway–Wechsler stem ending in "illi" for a 0..999 chunk.
-    getConwayChunkStem(chunk) {
-        if (chunk < 10) return this.conwayShortStems[chunk];
+    // Builds the lowercase Latin root for 10..999 using standard dictionary
+    // Sexdecillion (16) and Novemdecillion (19) plus Conway–Wechsler liaisons.
+    getTier1Root(n) {
+        if (n === 16) return "sexdeci";
+        if (n === 19) return "novemdeci";
 
-        const u = chunk % 10;
-        const t = Math.floor(chunk / 10) % 10;
-        const h = Math.floor(chunk / 100) % 10;
+        const u = n % 10;
+        const t = Math.floor(n / 10) % 10;
+        const h = Math.floor(n / 100) % 10;
 
         const nextFlags = t > 0 ? this.conwayTensFlags[t] : this.conwayHundredsFlags[h];
         const liaison = u > 0 ? this.getConwayLiaison(u, nextFlags) : "";
-        let stem = this.conwayUnits[u] + liaison + this.conwayTens[t] + this.conwayHundreds[h];
+        return this.conwayUnits[u] + liaison + this.conwayTens[t] + this.conwayHundreds[h];
+    }
 
-        // Drop the trailing vowel of the tens/hundreds root before appending "illi".
+    getTier1Name(index) {
+        if (index <= 0) return "";
+        if (index <= 10) return this.basics[index] || "Decillion";
+
+        let stem = this.getTier1Root(index - 1);
         if (/[ai]$/.test(stem)) {
             stem = stem.slice(0, -1);
         }
-
-        return stem + "illi";
+        return stem.charAt(0).toUpperCase() + stem.slice(1) + "illion";
     }
 
-    // Handles single-chunk names (index = suffixIndex + 1, so 1 = Thousand, 2 = Million, ..., 1000 = 999th -illion)
-    getTier1Name(index) {
-        if (index <= 0) return "";
-        if (index === 1) return "Thousand";
-
-        const stem = this.getConwayChunkStem(index - 1);
-        return stem.charAt(0).toUpperCase() + stem.slice(1) + "on";
+    getTierMultiplier(chunk) {
+        if (chunk === 1) return "";
+        if (chunk < 10) return this.milliOnes[chunk];
+        return this.getTier1Root(chunk);
     }
 
     getFullNameFromGroupInfo({ suffixIndex, chunks, isUnderThousand }) {
         if (isUnderThousand) return "Under a Thousand";
-        if (suffixIndex === 0) return "Thousand";
+        if (suffixIndex < 1000) return this.getTier1Name(suffixIndex + 1);
 
         let name = "";
-        for (let tier = chunks.length - 1; tier >= 0; tier--) {
-            name += this.getConwayChunkStem(chunks[tier]);
+        for (let tier = chunks.length - 1; tier > 0; tier--) {
+            if (chunks[tier]) {
+                name += this.getTierMultiplier(chunks[tier]) + this.tierPrefixes[tier];
+            }
         }
-        return name.charAt(0).toUpperCase() + name.slice(1) + "on";
+        if (chunks[0]) {
+            name += this.getTier1Name(chunks[0] + 1).toLowerCase();
+        } else {
+            // Terminal milli -> millillion, micro -> micrillion, nano -> nanillion, pico -> picillion, femto -> femtillion.
+            name = name.slice(0, -1) + "illion";
+        }
+        return name.charAt(0).toUpperCase() + name.slice(1);
     }
 
     getFullNameFromExponent(exponent) {
