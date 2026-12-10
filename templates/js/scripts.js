@@ -11,12 +11,21 @@ class InfiniteNumberFormatter {
         this.secondOnes = ["", "De", "Vt", "Tg", "qg", "Qg", "sg", "Sg", "Og", "Ng"];
         this.thirdOnes = ["", "Ce", "Du", "Tr", "Qa", "Qi", "Se", "Si", "Ot", "Ni"];
 
-        // Tier 1: The standard Conway-Guy system (up to index 999)
-        this.units = ["", "Un", "Duo", "Tre", "Quattuor", "Quin", "Sex", "Septen", "Octo", "Novem"];
-        this.tens = ["", "Deci", "Viginti", "Triginta", "Quadraginta", "Quinquaginta", "Sexaginta", "Septuaginta", "Octoginta", "Nonaginta"];
-        this.hundreds = ["", "Centi", "Ducenti", "Trecenti", "Quadringenti", "Quingenti", "Sescenti", "Septingenti", "Octingenti", "Nongenti"];
+        // Conway–Wechsler standard stems for chunks 0..9
+        this.conwayShortStems = [
+            "nilli", "milli", "billi", "trilli", "quadrilli",
+            "quintilli", "sextilli", "septilli", "octilli", "nonilli"
+        ];
 
-        // Tier 2+: prefixes inspired by ETERNITYNUM.LUA MultOnes table
+        // Conway–Wechsler Latin roots and liaison flags for chunks 10..999
+        // (Wikipedia / Miakinen standard with "quin" for 5)
+        this.conwayUnits = ["", "un", "duo", "tre", "quattuor", "quin", "se", "septe", "octo", "nove"];
+        this.conwayTens = ["", "deci", "viginti", "triginta", "quadraginta", "quinquaginta", "sexaginta", "septuaginta", "octoginta", "nonaginta"];
+        this.conwayTensFlags = ["", "N", "MS", "NS", "NS", "NS", "N", "N", "MX", ""];
+        this.conwayHundreds = ["", "centi", "ducenti", "trecenti", "quadringenti", "quingenti", "sescenti", "septingenti", "octingenti", "nongenti"];
+        this.conwayHundredsFlags = ["", "NX", "N", "NS", "NS", "NS", "N", "N", "MX", ""];
+
+        // Tier 2+: prefixes from ETERNITYNUM.LUA MultOnes table
         this.tier2 = [
             "", "Mi", "Mc", "Na", "Pi", "Fm", "At", "Zp", "Yc", "Xo", "Ve", "Me",
             "Due", "Tre", "Te", "Pt", "He", "Hp", "Oct", "En", "Ic", "Mei",
@@ -30,23 +39,12 @@ class InfiniteNumberFormatter {
             "DEnT", "TEnt", "TeEnt", "PeEnt", "HeEnt", "HpEnt", "OcEnt", "EnEnt", "Hect", "MeHect"
         ];
 
-        // Latin ones-place prefixes for building milli-tier compound names
-        // e.g. index 2 → "du" + "milli" = "dumilli" → "Dumillillion"
-        this.milliOnes = ["", "un", "du", "tri", "quadri", "quin", "sex", "septi", "octi", "noni"];
-        this.maxSupportedExponent = 2999999;
-    }
-
-    getSupportedExponentError() {
-        return `Maximum supported exponent is ${this.maxSupportedExponent}.`;
+        this.maxSupportedExponent = Number.MAX_SAFE_INTEGER;
     }
 
     validateExponentValue(exponentValue) {
         if (!Number.isSafeInteger(exponentValue)) {
             return { ok: false, error: "Exponent must be a safe integer." };
-        }
-
-        if (exponentValue > this.maxSupportedExponent) {
-            return { ok: false, error: this.getSupportedExponentError() };
         }
 
         return { ok: true, exponent: exponentValue };
@@ -59,13 +57,15 @@ class InfiniteNumberFormatter {
             b: { group: 3, label: "B" },
             t: { group: 4, label: "T" },
             qa: { group: 5, label: "Qa" },
+            qd: { group: 5, label: "Qd" },
             qt: { group: 6, label: "Qt" },
             qn: { group: 6, label: "Qn" },
             sx: { group: 7, label: "Sx" },
             sp: { group: 8, label: "Sp" },
             oc: { group: 9, label: "Oc" },
             no: { group: 10, label: "No" },
-            dc: { group: 11, label: "Dc" }
+            dc: { group: 11, label: "Dc" },
+            de: { group: 11, label: "De" }
         };
 
         return suffixTable[suffixInput] || null;
@@ -103,23 +103,11 @@ class InfiniteNumberFormatter {
     getGroupInfoFromExponent(exponent) {
         const suffixIndex = this.getSuffixIndexFromExponent(exponent);
 
-        if (suffixIndex < 0) {
-            return {
-                suffixIndex,
-                tier1Index: -1,
-                tier2Index: 0,
-                isTier1: false,
-                isUnderThousand: true
-            };
+        const chunks = [];
+        for (let n = suffixIndex; Number.isSafeInteger(n) && n > 0; n = Math.floor(n / 1000)) {
+            chunks.push(n % 1000);
         }
-
-        return {
-            suffixIndex,
-            tier1Index: suffixIndex % 1000,
-            tier2Index: Math.floor(suffixIndex / 1000),
-            isTier1: suffixIndex < 1000,
-            isUnderThousand: false
-        };
+        return { suffixIndex, chunks, isUnderThousand: exponent < 3 };
     }
 
     getDisplayState(coefficient, magnitude) {
@@ -143,76 +131,70 @@ class InfiniteNumberFormatter {
         return this.getDisplayState(coefficient, exponent + Number(order));
     }
 
-    // Handles the core 10 to 999 combinations
+    getConwayLiaison(unitDigit, nextFlags) {
+        if (!nextFlags) return "";
+        if (unitDigit === 3) {
+            return (nextFlags.includes("S") || nextFlags.includes("X")) ? "s" : "";
+        }
+        if (unitDigit === 6) {
+            if (nextFlags.includes("S")) return "s";
+            if (nextFlags.includes("X")) return "x";
+            return "";
+        }
+        if (unitDigit === 7 || unitDigit === 9) {
+            if (nextFlags.includes("M")) return "m";
+            if (nextFlags.includes("N")) return "n";
+            return "";
+        }
+        return "";
+    }
+
+    // Builds the lowercase Conway–Wechsler stem ending in "illi" for a 0..999 chunk.
+    getConwayChunkStem(chunk) {
+        if (chunk < 10) return this.conwayShortStems[chunk];
+
+        const u = chunk % 10;
+        const t = Math.floor(chunk / 10) % 10;
+        const h = Math.floor(chunk / 100) % 10;
+
+        const nextFlags = t > 0 ? this.conwayTensFlags[t] : this.conwayHundredsFlags[h];
+        const liaison = u > 0 ? this.getConwayLiaison(u, nextFlags) : "";
+        let stem = this.conwayUnits[u] + liaison + this.conwayTens[t] + this.conwayHundreds[h];
+
+        // Drop the trailing vowel of the tens/hundreds root before appending "illi".
+        if (/[ai]$/.test(stem)) {
+            stem = stem.slice(0, -1);
+        }
+
+        return stem + "illi";
+    }
+
+    // Handles single-chunk names (index = suffixIndex + 1, so 1 = Thousand, 2 = Million, ..., 1000 = 999th -illion)
     getTier1Name(index) {
-        if (index <= 10) return this.basics[index] || "Decillion";
+        if (index <= 0) return "";
+        if (index === 1) return "Thousand";
 
-        let n = index - 1;
-        let u = n % 10;
-        let t = Math.floor(n / 10) % 10;
-        let h = Math.floor(n / 100) % 10;
+        const stem = this.getConwayChunkStem(index - 1);
+        return stem.charAt(0).toUpperCase() + stem.slice(1) + "on";
+    }
 
-        // Slap them together: Units + Tens + Hundreds
-        let name = this.units[u] + this.tens[t] + this.hundreds[h];
+    getFullNameFromGroupInfo({ suffixIndex, chunks, isUnderThousand }) {
+        if (isUnderThousand) return "Under a Thousand";
+        if (suffixIndex === 0) return "Thousand";
 
-        // Clean up double vowels for proper spelling
-        name = name.replace(/ii/g, "i").replace(/aa/g, "a").replace(/oo/g, "o").replace(/ao/g, "o");
-
-        // Strip trailing vowel before adding "llion"
-        if (name.match(/[aeiou]$/i)) {
-            name = name.slice(0, -1);
+        let name = "";
+        for (let tier = chunks.length - 1; tier >= 0; tier--) {
+            name += this.getConwayChunkStem(chunks[tier]);
         }
-
-        return name + "illion";
+        return name.charAt(0).toUpperCase() + name.slice(1) + "on";
     }
 
-    // Builds the Latin prefix for a tier-2 index (e.g. 2 → "dumilli", 41 → "unquadragintamilli")
-    getMilliPrefix(t2Index) {
-        if (t2Index <= 0) return "";
-        if (t2Index === 1) return "milli";
-        if (t2Index < 10) return this.milliOnes[t2Index] + "milli";
-
-        // Compose ones+tens+hundreds for t2Index >= 10
-        let o = t2Index % 10;
-        let t = Math.floor(t2Index / 10) % 10;
-        let h = Math.floor(t2Index / 100) % 10;
-
-        let prefix = this.milliOnes[o]
-            + this.tens[t].toLowerCase()
-            + this.hundreds[h].toLowerCase();
-
-        // Clean up double vowels
-        prefix = prefix.replace(/ii/g, "i").replace(/aa/g, "a");
-
-        return prefix + "milli";
-    }
-
-    getFullNameFromGroupInfo(groupInfo) {
-        if (groupInfo.isUnderThousand) return "Under a Thousand";
-
-        if (groupInfo.isTier1) return this.getTier1Name(groupInfo.suffixIndex + 1);
-
-        const prefix = this.getMilliPrefix(groupInfo.tier2Index);
-
-        // t1Index 0 → pure tier2 word: "milli"+"llion" = "millillion"
-        // t1Index 1+ → tier2 + tier1 name: "milli"+"million" = "millimillion"
-        let suffix;
-        if (groupInfo.tier1Index === 0) {
-            suffix = "llion";
-        } else {
-            suffix = this.getTier1Name(groupInfo.tier1Index + 1).toLowerCase();
-        }
-
-        const name = prefix + suffix;
-        return name.charAt(0).toUpperCase() + name.slice(1);
-    }
-
-    // Handles going "Infinite" by combining Tier 2 with Tier 1
     getFullNameFromExponent(exponent) {
         return this.getFullNameFromGroupInfo(this.getGroupInfoFromExponent(exponent));
     }
 
     buildReadableText(mantissa, exponent) {
+        if (!Number.isSafeInteger(exponent)) return `${mantissa}e${exponent}`;
         return this.readableText(this.getNormalizedFormatterState(mantissa, exponent));
     }
 
@@ -233,55 +215,19 @@ class InfiniteNumberFormatter {
         return `${this.firstOnes[ones]}${this.secondOnes[tens]}${this.thirdOnes[hundreds]}`;
     }
 
-    getLargeSuffixChunk(index) {
-        let adjusted = index;
-        if (adjusted > 0) {
-            adjusted += 1;
+    getAbbreviationFromGroupInfo({ suffixIndex, chunks, isUnderThousand }) {
+        if (isUnderThousand) return "";
+        if (suffixIndex < 3) return this.shortSuffixes[suffixIndex];
+        if (suffixIndex < 1000) return this.getSmallSuffixChunk(suffixIndex);
+
+        let suffix = "";
+        for (let tier = chunks.length - 1; tier > 0; tier--) {
+            const chunk = chunks[tier];
+            if (chunk === 0) continue;
+            if (chunk > 1) suffix += this.getSmallSuffixChunk(chunk);
+            suffix += this.tier2[tier];
         }
-        if (adjusted > 1000) {
-            adjusted %= 1000;
-        }
-        return this.getSmallSuffixChunk(adjusted);
-    }
-
-    getAbbreviationFromGroupInfo(groupInfo) {
-        if (groupInfo.isUnderThousand) {
-            return "";
-        }
-
-        let suffixIndex = groupInfo.suffixIndex;
-
-        if (suffixIndex < this.shortSuffixes.length) {
-            return this.shortSuffixes[suffixIndex];
-        }
-
-        if (suffixIndex < 1000) {
-            return this.getSmallSuffixChunk(suffixIndex);
-        }
-
-        const originalIndex = suffixIndex;
-        let out = "";
-        const maxGroup = Math.floor(Math.log10(suffixIndex) / 3);
-
-        for (let i = maxGroup; i >= 0; i--) {
-            const groupDivisor = 10 ** (i * 3);
-
-            if (suffixIndex >= groupDivisor) {
-                if (i === 0) {
-                    // Lowest group: use direct suffix to avoid SuffixPartTwo(0) → empty ambiguity
-                    out += this.getSmallSuffixChunk(suffixIndex);
-                    suffixIndex = 0;
-                } else {
-                    const part = Math.floor(suffixIndex / groupDivisor) - 1;
-                    out += this.getLargeSuffixChunk(part);
-                    const tier2Token = this.tier2[i];
-                    out += tier2Token !== undefined ? tier2Token : `T${i}`;
-                    suffixIndex %= groupDivisor;
-                }
-            }
-        }
-
-        return out || `T${originalIndex}`;
+        return suffix + this.getSmallSuffixChunk(chunks[0]);
     }
 
     getLuaStyleAbbreviationSuffix(exponent) {
@@ -293,6 +239,7 @@ class InfiniteNumberFormatter {
     }
 
     buildAbbreviationText(mantissa, exponent) {
+        if (!Number.isSafeInteger(exponent)) return `${mantissa}e${exponent}`;
         return this.abbreviationText(this.getNormalizedFormatterState(mantissa, exponent));
     }
 
@@ -329,7 +276,7 @@ class InfiniteNumberFormatter {
             if (!suffixInfo) {
                 return {
                     ok: false,
-                    error: "Unsupported suffix. Try K, M, B, T, Qa, Qn, Sx, Sp, Oc, No, Dc."
+                    error: "Unsupported suffix. Try K, M, B, T, Qa/Qd, Qt/Qn, Sx, Sp, Oc, No, Dc/De."
                 };
             }
 
