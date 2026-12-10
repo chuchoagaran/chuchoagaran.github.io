@@ -1,5 +1,7 @@
 # Project Guidelines
 
+Follow the repository-wide [AGENTS.md](../AGENTS.md), including its commit attribution rule. Always place `Co-authored-by: chuchoagaran <halinhp2008@gmail.com>` before any AI co-author trailers.
+
 ## Code Style
 - Primary stack is plain HTML/CSS/JavaScript; CSS and JS are correctly located in the `templates/` folder (`templates/css/styles.css` and `templates/js/scripts.js`).
 - Keep code framework-free (Vanilla JS/CSS) unless explicitly requested.
@@ -16,7 +18,7 @@
 - Reference material is in `scripts/references/` (e.g. `ANTIMATER_DIMENSITON_NOTATION.JS` and `ETERNITYNUM.LUA`).
 
 ## Build and Test
-- No package manager or automated test runner is configured.
+- Run the formatter parity check with `python scripts/tests/test_formatter_parity.py` from the repository root with Node.js available.
 - Local preview (from repo root):
   - `python -m http.server 8000`
   - then open `http://localhost:8000`
