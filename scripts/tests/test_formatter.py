@@ -22,11 +22,10 @@ FIRST_ONES = ["", "U", "D", "T", "Qd", "Qn", "Sx", "Sp", "Oc", "No"]
 SECOND_ONES = ["", "De", "Vt", "Tg", "qg", "Qg", "sg", "Sg", "Og", "Ng"]
 THIRD_ONES = ["", "Ce", "Du", "Tr", "Qa", "Qi", "Se", "Si", "Ot", "Ni"]
 
-CONWAY_UNITS = ["", "un", "duo", "tre", "quattuor", "quin", "se", "septe", "octo", "nove"]
+# Idle-game spelling (Cookie Clicker, AdCap, Egg Inc, Roblox tables): one prefix per unit
+CONWAY_UNITS = ["", "un", "duo", "tre", "quattuor", "quin", "sex", "septen", "octo", "novem"]
 CONWAY_TENS = ["", "deci", "viginti", "triginta", "quadraginta", "quinquaginta", "sexaginta", "septuaginta", "octoginta", "nonaginta"]
-CONWAY_TENS_FLAGS = ["", "N", "MS", "NS", "NS", "NS", "N", "N", "MX", ""]
 CONWAY_HUNDREDS = ["", "centi", "ducenti", "trecenti", "quadringenti", "quingenti", "sescenti", "septingenti", "octingenti", "nongenti"]
-CONWAY_HUNDREDS_FLAGS = ["", "NX", "N", "NS", "NS", "NS", "N", "N", "MX", ""]
 
 MILLI_ONES = ["", "un", "du", "tri", "quadri", "quin", "sex", "septi", "octi", "noni"]
 TIER_PREFIXES = ("", "milli", "micro", "nano", "pico", "femto")
@@ -45,39 +44,11 @@ TIER2 = [
 ]
 
 
-def get_conway_liaison(unit_digit: int, next_flags: str) -> str:
-    if not next_flags:
-        return ""
-    if unit_digit == 3:
-        return "s" if ("S" in next_flags or "X" in next_flags) else ""
-    if unit_digit == 6:
-        if "S" in next_flags:
-            return "s"
-        if "X" in next_flags:
-            return "x"
-        return ""
-    if unit_digit in (7, 9):
-        if "M" in next_flags:
-            return "m"
-        if "N" in next_flags:
-            return "n"
-        return ""
-    return ""
-
-
 def get_tier1_root(number: int) -> str:
-    if number == 16:
-        return "sexdeci"
-    if number == 19:
-        return "novemdeci"
-
-    units = number % 10
-    tens = (number // 10) % 10
-    hundreds = (number // 100) % 10
-
-    next_flags = CONWAY_TENS_FLAGS[tens] if tens > 0 else CONWAY_HUNDREDS_FLAGS[hundreds]
-    liaison = get_conway_liaison(units, next_flags) if units > 0 else ""
-    return CONWAY_UNITS[units] + liaison + CONWAY_TENS[tens] + CONWAY_HUNDREDS[hundreds]
+    units, tens, hundreds = number % 10, (number // 10) % 10, (number // 100) % 10
+    # Tres- before viginti at every hundred and before a bare centi (10^312, apart from 10^903)
+    s = "s" if units == 3 and (tens == 2 or (tens == 0 and hundreds == 1)) else ""
+    return CONWAY_UNITS[units] + s + CONWAY_TENS[tens] + CONWAY_HUNDREDS[hundreds]
 
 
 def get_tier1_name(index: int) -> str:

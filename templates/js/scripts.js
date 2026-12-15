@@ -11,12 +11,11 @@ class InfiniteNumberFormatter {
         this.secondOnes = ["", "De", "Vt", "Tg", "qg", "Qg", "sg", "Sg", "Og", "Ng"];
         this.thirdOnes = ["", "Ce", "Du", "Tr", "Qa", "Qi", "Se", "Si", "Ot", "Ni"];
 
-        // Latin roots and liaison flags for Tier 1 (10..999) and upper-tier multipliers
-        this.conwayUnits = ["", "un", "duo", "tre", "quattuor", "quin", "se", "septe", "octo", "nove"];
+        // Latin roots for Tier 1 (10..999) and upper-tier multipliers.
+        // Idle-game spelling (Cookie Clicker, AdCap, Egg Inc, Roblox tables): one prefix per unit
+        this.conwayUnits = ["", "un", "duo", "tre", "quattuor", "quin", "sex", "septen", "octo", "novem"];
         this.conwayTens = ["", "deci", "viginti", "triginta", "quadraginta", "quinquaginta", "sexaginta", "septuaginta", "octoginta", "nonaginta"];
-        this.conwayTensFlags = ["", "N", "MS", "NS", "NS", "NS", "N", "N", "MX", ""];
         this.conwayHundreds = ["", "centi", "ducenti", "trecenti", "quadringenti", "quingenti", "sescenti", "septingenti", "octingenti", "nongenti"];
-        this.conwayHundredsFlags = ["", "NX", "N", "NS", "NS", "NS", "N", "N", "MX", ""];
 
         // Tier 2+: Bowers/Munafo/EternityNum positional prefixes & short tokens
         this.milliOnes = ["", "un", "du", "tri", "quadri", "quin", "sex", "septi", "octi", "noni"];
@@ -126,37 +125,14 @@ class InfiniteNumberFormatter {
         return this.getDisplayState(coefficient, exponent + Number(order));
     }
 
-    getConwayLiaison(unitDigit, nextFlags) {
-        if (!nextFlags) return "";
-        if (unitDigit === 3) {
-            return (nextFlags.includes("S") || nextFlags.includes("X")) ? "s" : "";
-        }
-        if (unitDigit === 6) {
-            if (nextFlags.includes("S")) return "s";
-            if (nextFlags.includes("X")) return "x";
-            return "";
-        }
-        if (unitDigit === 7 || unitDigit === 9) {
-            if (nextFlags.includes("M")) return "m";
-            if (nextFlags.includes("N")) return "n";
-            return "";
-        }
-        return "";
-    }
-
-    // Builds the lowercase Latin root for 10..999 using standard dictionary
-    // Sexdecillion (16) and Novemdecillion (19) plus Conway–Wechsler liaisons.
     getTier1Root(n) {
-        if (n === 16) return "sexdeci";
-        if (n === 19) return "novemdeci";
-
         const u = n % 10;
         const t = Math.floor(n / 10) % 10;
         const h = Math.floor(n / 100) % 10;
-
-        const nextFlags = t > 0 ? this.conwayTensFlags[t] : this.conwayHundredsFlags[h];
-        const liaison = u > 0 ? this.getConwayLiaison(u, nextFlags) : "";
-        return this.conwayUnits[u] + liaison + this.conwayTens[t] + this.conwayHundreds[h];
+        // Tres- before viginti at every hundred (Tresvigintillion 10^72, Tresviginticentillion 10^372)
+        // and before a bare centi (Trescentillion 10^312, apart from 10^903 Trecentillion)
+        const s = u === 3 && (t === 2 || (t === 0 && h === 1)) ? "s" : "";
+        return this.conwayUnits[u] + s + this.conwayTens[t] + this.conwayHundreds[h];
     }
 
     getTier1Name(index) {
