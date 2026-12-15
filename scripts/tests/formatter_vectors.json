@@ -270,6 +270,159 @@
             "expectedAbbreviation": "DuMi",
             "expectedReadableText": "1 Ducentimillillion",
             "expectedAbbreviationText": "1 DuMi"
+        },
+        {
+            "id": "e69",
+            "mantissa": 1,
+            "exponent": 69,
+            "expectedFullName": "Duovigintillion",
+            "expectedAbbreviation": "DVt",
+            "expectedReadableText": "1 Duovigintillion",
+            "expectedAbbreviationText": "1 DVt"
+        },
+        {
+            "id": "e81",
+            "mantissa": 1,
+            "exponent": 81,
+            "expectedFullName": "Sexvigintillion",
+            "expectedAbbreviation": "SxVt",
+            "expectedReadableText": "1 Sexvigintillion",
+            "expectedAbbreviationText": "1 SxVt"
+        },
+        {
+            "id": "e84",
+            "mantissa": 1,
+            "exponent": 84,
+            "expectedFullName": "Septenvigintillion",
+            "expectedAbbreviation": "SpVt",
+            "expectedReadableText": "1 Septenvigintillion",
+            "expectedAbbreviationText": "1 SpVt"
+        },
+        {
+            "id": "e102",
+            "mantissa": 1,
+            "exponent": 102,
+            "expectedFullName": "Tretrigintillion",
+            "expectedAbbreviation": "TTg",
+            "expectedReadableText": "1 Tretrigintillion",
+            "expectedAbbreviationText": "1 TTg"
+        },
+        {
+            "id": "e120",
+            "mantissa": 1,
+            "exponent": 120,
+            "expectedFullName": "Novemtrigintillion",
+            "expectedAbbreviation": "NoTg",
+            "expectedReadableText": "1 Novemtrigintillion",
+            "expectedAbbreviationText": "1 NoTg"
+        },
+        {
+            "id": "e138",
+            "mantissa": 1,
+            "exponent": 138,
+            "expectedFullName": "Quinquadragintillion",
+            "expectedAbbreviation": "Qnqg",
+            "expectedReadableText": "1 Quinquadragintillion",
+            "expectedAbbreviationText": "1 Qnqg"
+        },
+        {
+            "id": "e300",
+            "mantissa": 1,
+            "exponent": 300,
+            "expectedFullName": "Novemnonagintillion",
+            "expectedAbbreviation": "NoNg",
+            "expectedReadableText": "1 Novemnonagintillion",
+            "expectedAbbreviationText": "1 NoNg"
+        },
+        {
+            "id": "e351",
+            "mantissa": 1,
+            "exponent": 351,
+            "expectedFullName": "Sexdecicentillion",
+            "expectedAbbreviation": "SxDeCe",
+            "expectedReadableText": "1 Sexdecicentillion",
+            "expectedAbbreviationText": "1 SxDeCe"
+        },
+        {
+            "id": "e360",
+            "mantissa": 1,
+            "exponent": 360,
+            "expectedFullName": "Novemdecicentillion",
+            "expectedAbbreviation": "NoDeCe",
+            "expectedReadableText": "1 Novemdecicentillion",
+            "expectedAbbreviationText": "1 NoDeCe"
+        },
+        {
+            "id": "e372",
+            "mantissa": 1,
+            "exponent": 372,
+            "expectedFullName": "Tresviginticentillion",
+            "expectedAbbreviation": "TVtCe",
+            "expectedReadableText": "1 Tresviginticentillion",
+            "expectedAbbreviationText": "1 TVtCe"
+        },
+        {
+            "id": "e402",
+            "mantissa": 1,
+            "exponent": 402,
+            "expectedFullName": "Tretrigintacentillion",
+            "expectedAbbreviation": "TTgCe",
+            "expectedReadableText": "1 Tretrigintacentillion",
+            "expectedAbbreviationText": "1 TTgCe"
+        },
+        {
+            "id": "e621",
+            "mantissa": 1,
+            "exponent": 621,
+            "expectedFullName": "Sexducentillion",
+            "expectedAbbreviation": "SxDu",
+            "expectedReadableText": "1 Sexducentillion",
+            "expectedAbbreviationText": "1 SxDu"
+        },
+        {
+            "id": "e912",
+            "mantissa": 1,
+            "exponent": 912,
+            "expectedFullName": "Tretrecentillion",
+            "expectedAbbreviation": "TTr",
+            "expectedReadableText": "1 Tretrecentillion",
+            "expectedAbbreviationText": "1 TTr"
+        },
+        {
+            "id": "e3000",
+            "mantissa": 1,
+            "exponent": 3000,
+            "expectedFullName": "Novemnonagintanongentillion",
+            "expectedAbbreviation": "NoNgNi",
+            "expectedReadableText": "1 Novemnonagintanongentillion",
+            "expectedAbbreviationText": "1 NoNgNi"
+        },
+        {
+            "id": "e69003",
+            "mantissa": 1,
+            "exponent": 69003,
+            "expectedFullName": "Tresvigintimillillion",
+            "expectedAbbreviation": "TVtMi",
+            "expectedReadableText": "1 Tresvigintimillillion",
+            "expectedAbbreviationText": "1 TVtMi"
+        },
+        {
+            "id": "e78003",
+            "mantissa": 1,
+            "exponent": 78003,
+            "expectedFullName": "Sexvigintimillillion",
+            "expectedAbbreviation": "SxVtMi",
+            "expectedReadableText": "1 Sexvigintimillillion",
+            "expectedAbbreviationText": "1 SxVtMi"
+        },
+        {
+            "id": "e348003",
+            "mantissa": 1,
+            "exponent": 348003,
+            "expectedFullName": "Sexdecicentimillillion",
+            "expectedAbbreviation": "SxDeCeMi",
+            "expectedReadableText": "1 Sexdecicentimillillion",
+            "expectedAbbreviationText": "1 SxDeCeMi"
         }
     ],
     "boundaryWindows": [
@@ -373,7 +526,7 @@
             "expectedOk": true,
             "expectedNormalized": "1e2999999",
             "expectedExponent": 2999999,
-            "expectedFullText": "100 Novenonagintanongentimillioctononagintanongentillion",
+            "expectedFullText": "100 Novemnonagintanongentimillioctononagintanongentillion",
             "expectedAbbreviation": "100 NoNgNiMiOcNgNi"
         },
         {

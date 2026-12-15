@@ -105,3 +105,15 @@ for (const [label, coins, baseCost, ratio, expected] of [
         assert.equal(count, expected);
     });
 }
+
+test("every -illion root uses the idle-game spelling and stays unique (#6, #7, #8)", () => {
+    // Catches every old Conway–Wechsler liaison spelling and none of the idle-game ones
+    const conwayLiaison = /ses(?!centi)|septem|noven|sedeci|se(?:nonag|ducent|nongent)|septenon|tres(?!vigint|cent|exagint|eptuagint|eptingent|escent)/i;
+    const roots = vm.runInContext("Array.from({ length: 990 }, (_, i) => formatter.getTier1Root(i + 10))", context);
+    assert.equal(new Set(roots).size, 990);
+    const names = vm.runInContext(`[
+        ...Array.from({ length: 1000 }, (_, i) => formatter.getFullNameFromExponent(3 * (i + 1))),
+        ...Array.from({ length: 5000 }, (_, i) => formatter.getFullNameFromExponent(3 * (1001 + ((i * 7919 * 104729) % 300000000))))
+    ]`, context);
+    for (const name of names) assert.doesNotMatch(name, conwayLiaison);
+});

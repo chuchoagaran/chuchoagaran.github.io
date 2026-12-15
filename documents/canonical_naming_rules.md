@@ -18,11 +18,12 @@ The canonical full-name behavior matches `getFullNameFromExponent(exponent)` exa
 3. **Tier 1 (`0 <= suffixIndex <= 999`, `10^3`–`10^3000`):**
    - For `0..9`, use standard short-scale names: `Thousand`, `Million`, `Billion`, `Trillion`, `Quadrillion`, `Quintillion`, `Sextillion`, `Septillion`, `Octillion`, `Nonillion`.
    - For `10..999`, build the lowercase Latin root (`getTier1Root(n)`), strip a trailing `a` or `i`, append `illion`, and capitalize the first letter:
-     - Dictionary decillion overrides: `16 -> sexdeci` (`Sexdecillion`), `19 -> novemdeci` (`Novemdecillion`).
-     - `units`: `un`, `duo`, `tre`, `quattuor`, `quin`, `se`, `septe`, `octo`, `nove`
-     - `tens` (with preceding-unit flags): `deci` (`N`), `viginti` (`MS`), `triginta` (`NS`), `quadraginta` (`NS`), `quinquaginta` (`NS`), `sexaginta` (`N`), `septuaginta` (`N`), `octoginta` (`MX`), `nonaginta` (none)
-     - `hundreds` (with preceding-unit flags): `centi` (`NX`), `ducenti` (`N`), `trecenti` (`NS`), `quadringenti` (`NS`), `quingenti` (`NS`), `sescenti` (`N`), `septingenti` (`N`), `octingenti` (`MX`), `nongenti` (none)
-     - Liaison rules apply between `units[u]` and the immediately following root (`tens[t]` if `t > 0`, else `hundreds[h]`): `tre` adds `s` before `S`/`X` (`Tresvigintillion`, `Trescentillion`); `se` adds `s` before `S` and `x` before `X` (`Sesvigintillion`, `Sexcentillion`); `septe`/`nove` add `m` before `M` and `n` before `N`.
+     - Idle-game spelling (Cookie Clicker, AdVenture Capitalist, Egg Inc, Roblox tables): one fixed prefix per unit, no Conway–Wechsler liaisons. `root = units[u] + tens[t] + hundreds[h]`.
+     - `units`: `un`, `duo`, `tre`, `quattuor`, `quin`, `sex`, `septen`, `octo`, `novem`
+     - `tens`: `deci`, `viginti`, `triginta`, `quadraginta`, `quinquaginta`, `sexaginta`, `septuaginta`, `octoginta`, `nonaginta`
+     - `hundreds`: `centi`, `ducenti`, `trecenti`, `quadringenti`, `quingenti`, `sescenti`, `septingenti`, `octingenti`, `nongenti`
+     - The one irregular form is `tres` (`u = 3`): before `viginti` at every hundred (`Tresvigintillion` 10^72, `Tresviginticentillion` 10^372) and before a bare `centi` (`Trescentillion` 10^312, apart from 10^903 `Trecentillion`). Everywhere else it is plain `tre` (`Tretrigintillion`).
+     - `sexdeci` and `novemdeci` therefore hold at every hundred (`Sexdecillion` 10^51, `Sexdecicentillion` 10^351) and inside Tier 2+ multipliers (`Sexdecicentimillillion` 10^348003).
 4. **Tier 2+ (`suffixIndex >= 1000`, `10^3003`–`10^9007199254740991`):**
    - Split `suffixIndex` into base-1000 chunks from highest (`tier = 5`) to lowest (`tier = 0`).
    - For each nonzero upper chunk (`tier > 0`), emit `getTierMultiplier(chunk) + tierPrefixes[tier]`, where `tierPrefixes = ["", "milli", "micro", "nano", "pico", "femto"]` and `getTierMultiplier(chunk)` is:
