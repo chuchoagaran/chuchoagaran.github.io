@@ -22,6 +22,18 @@ This tool reads numbers so absurdly large they "make no fucking sense." If you'v
 - Full names follow the incremental-game / Roblox / Googology Wiki style: standard English dictionary Tier 1 names (`1e51` → `1 Sexdecillion`, `1e60` → `1 Novemdecillion`, `1e72` → `1 Tresvigintillion`, `1e312` → `1 Trescentillion`) with Bowers/Munafo SI-style higher tiers matching EternityNum (`1e3003` → `1 Millillion` / `1 Mi`, `1e3000003` → `1 Micrillion` / `1 Mc`, `1e3000000003` → `1 Nanillion` / `1 Na`, `1e3000000000003` → `1 Picillion` / `1 Pi`, `1e3000000000000003` → `1 Femtillion` / `1 Fm`). See the [naming rules](documents/canonical_naming_rules.md).
 - The reader reports the base-10 exponent before display rounding. For example, `999.9999K` has exponent 5 and rounds to `1 Million`. Zero uses exponent 0 for display.
 
+### Reference games
+
+Tier 1 names use the spelling idle games show: one prefix per unit (`sex`, `septen`, `novem`, `quin`), with `Tres-` only before `viginti` and a bare `centi` ([#8](https://github.com/chuchoagaran/chuchoagaran.github.io/issues/8)). Sources checked:
+
+- [Cookie Clicker](https://orteil.dashnet.org/cookieclicker/): 89 of 90 names match.
+- [AdVenture Capitalist](https://store.steampowered.com/app/346900/): 86 of 92 names match.
+- [Egg, Inc.](https://www.auxbrain.com/) and Cash, Inc.: every name in the checked screenshots matches, except Cash, Inc.'s `Quinquaquadragintillion`.
+- [Universal Paperclips](https://www.decisionproblem.com/paperclips/): `sex`, `septen`, `novem`, `quin`.
+- [Antimatter Dimensions](https://ivark.github.io/AntimatterDimensions/): its notation is kept in [`scripts/references/ANTIMATER_DIMENSITON_NOTATION.JS`](scripts/references/ANTIMATER_DIMENSITON_NOTATION.JS); its input suffixes (`Qa`, `Qt`, `Dc`) are accepted.
+- Roblox EternityNum: the abbreviation and higher-tier tables in [`scripts/references/ETERNITYNUM.LUA`](scripts/references/ETERNITYNUM.LUA).
+- [Fish's illion table](https://kyodaisuu.github.io/illion/): lists this no-liaison spelling for all 999 roots.
+
 ## Tests
 
 From the repository root, install the test dependencies and Chromium once:
