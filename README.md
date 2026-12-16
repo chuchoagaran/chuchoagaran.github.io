@@ -1,5 +1,7 @@
 # Infinite Number Reader
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/chuchoagaran/chuchoagaran.github.io)
+
 Convert very large numbers to readable text and notation.
 
 **Purpose:** Users enter numbers like `1Qa`, `388Qn`, or scientific notation `1e1920`, which are then converted to full text representation and standard notation for readability. References [Googology Wiki](https://googology.fandom.com/wiki/Googology_Wiki) naming conventions.
